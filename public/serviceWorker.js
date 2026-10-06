@@ -1,4 +1,7 @@
 const CACHE_NAME = "bible-study-v152";
+const CACHE_PREFIX = "bible-study-";
+// Filled by the production build; an empty list deliberately skips dev modules.
+const SHELL_ASSETS = [];
 
 const ALL_BOOKS = [
   "Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth",
@@ -12,11 +15,40 @@ const ALL_BOOKS = [
   "Jude","Revelation"
 ];
 
-// Install: Take over immediately
+// The first page loaded before this worker existed. Save its shell and compiled
+// dependencies explicitly; no reload is needed to make that first visit offline-ready.
 self.addEventListener("install", (event) => {
   console.log("[SW] Installing:", CACHE_NAME);
-  self.skipWaiting();
+  event.waitUntil(precacheShell().then(() => self.skipWaiting()));
 });
+
+async function precacheShell() {
+  if (!SHELL_ASSETS.length) return;
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const shell = await fetch("/index.html", { cache: "reload" });
+    if (!shell.ok || !shell.headers.get("content-type")?.includes("text/html")) {
+      throw new Error("Reader shell download failed");
+    }
+    const html = await shell.clone().text();
+    const references = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"']+)["']/g)];
+    if (!references.length || references.some((match) => !SHELL_ASSETS.includes(match[1]))) {
+      throw new Error("Reader shell and offline worker are from different builds");
+    }
+    await Promise.all(SHELL_ASSETS.map(async (url) => {
+      if ((await cache.match(url))?.ok) return;
+      const response = await fetch(url);
+      if (!response.ok || response.headers.get("content-type")?.includes("text/html")) {
+        throw new Error(`Reader asset download failed: ${url}`);
+      }
+      await cache.put(url, response);
+    }));
+    // Do not replace a working offline shell until all its dependencies are saved.
+    await cache.put("/index.html", shell);
+  } catch (error) {
+    console.warn("[SW] Offline reader preparation unavailable:", error);
+  }
+}
 
 // Activate: Clean old caches, take control
 self.addEventListener("activate", (event) => {
@@ -24,11 +56,12 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => {
+        keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => {
           console.log("[SW] Removing old cache:", k);
           return caches.delete(k);
         })
       ))
+      .catch((error) => console.warn("[SW] Cache cleanup unavailable:", error))
       .then(() => self.clients.claim())
   );
 });
@@ -41,10 +74,15 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   // Skip service worker file - must not cache itself
-  if (request.url.endsWith('/serviceWorker.js')) return;
+  const url = new URL(request.url);
+  if (url.pathname === '/serviceWorker.js') return;
 
   // Skip cross-origin requests
-  if (!request.url.startsWith(self.location.origin)) return;
+  if (url.origin !== self.location.origin) return;
+
+  // Never retain Vite modules or workspace tooling in the offline cache.
+  if (["/src/", "/node_modules/", "/@vite/", "/@fs/", "/.local/", "/.agents/"]
+    .some((prefix) => url.pathname.startsWith(prefix)) || url.pathname === "/@react-refresh") return;
 
   event.respondWith(handleFetch(request));
 });
@@ -63,48 +101,77 @@ async function handleFetch(request) {
 
 // Network-first: Always try live version, cache for offline
 async function networkFirst(request) {
+  let response;
   try {
-    const response = await fetch(request);
-
-    // Cache successful responses for offline use
-    if (response.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, response.clone());
-    }
-
-    return response;
+    response = await fetch(request);
   } catch (error) {
-    // Offline - try cache
-    const cached = await caches.match(request);
+    return (await offlineResponse(request)) || new Response("Offline", { status: 503 });
+  }
+
+  if (response.status >= 500) {
+    const cached = await offlineResponse(request);
     if (cached) return cached;
+  }
+  // Storage is optional: a cache error must never discard a good download.
+  if (response.ok) await cacheResponse(request, response);
+  return response;
+}
 
-    // For navigation, serve cached index.html (SPA)
-    if (request.mode === "navigate") {
-      const index = await caches.match("/index.html");
-      if (index) return index;
+async function cachedResponse(request) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    const response = await cache.match(request);
+    return response?.ok ? response : undefined;
+  } catch (error) {
+    console.warn("[SW] Cache read unavailable:", error);
+    return undefined;
+  }
+}
+
+async function offlineResponse(request) {
+  const cached = await cachedResponse(request);
+  if (cached) return cached;
+  // Persist the shell explicitly, so even a previously unvisited passage opens offline.
+  if (request.mode === "navigate") return cachedResponse("/index.html");
+}
+
+async function cacheResponse(request, response) {
+  try {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/books/") &&
+      !/application\/json|\+json/.test(response.headers.get("content-type") || "")) return;
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+    if (request.mode === "navigate" && response.headers.get("content-type")?.includes("text/html")) {
+      await cache.put("/index.html", response.clone());
     }
-
-    return new Response("Offline", { status: 503 });
+  } catch (error) {
+    console.warn("[SW] Cache write unavailable; using network response:", error);
   }
 }
 
 // Background prefetch: cache all Bible books that aren't already cached
 async function prefetchBooks() {
-  const cache = await caches.open(CACHE_NAME);
+  let cache;
+  try {
+    cache = await caches.open(CACHE_NAME);
+  } catch (error) {
+    console.warn("[SW] Offline prefetch unavailable:", error);
+    return;
+  }
   let cached = 0;
   let skipped = 0;
 
   for (const book of ALL_BOOKS) {
     const url = `/books/${book}.json`;
-    const existing = await cache.match(url);
-    if (existing) {
-      skipped++;
-      continue;
-    }
-
     try {
+      const existing = await cache.match(url);
+      if (existing?.ok) {
+        skipped++;
+        continue;
+      }
       const response = await fetch(url);
-      if (response.ok) {
+      if (response.ok && /application\/json|\+json/.test(response.headers.get("content-type") || "")) {
         await cache.put(url, response);
         cached++;
       }
@@ -119,27 +186,21 @@ async function prefetchBooks() {
 }
 
 // Listen for prefetch message from the client
+let prefetchInProgress;
 self.addEventListener("message", (event) => {
   if (event.data === "PREFETCH_BOOKS") {
-    event.waitUntil(prefetchBooks());
+    if (!prefetchInProgress) {
+      // Retry shell preparation too if install happened during a network/cache failure.
+      prefetchInProgress = precacheShell().then(prefetchBooks)
+        .finally(() => { prefetchInProgress = undefined; });
+    }
+    event.waitUntil(prefetchInProgress);
   }
 });
 
 // Cache-first: For immutable hashed assets only
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
+  const cached = await cachedResponse(request);
   if (cached) return cached;
-
-  try {
-    const response = await fetch(request);
-
-    if (response.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, response.clone());
-    }
-
-    return response;
-  } catch (error) {
-    return new Response("Offline", { status: 503 });
-  }
+  return networkFirst(request);
 }

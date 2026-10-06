@@ -20,7 +20,7 @@ const Book = () => {
   const { book, chapter, setSelectedChapter, verse, setVerseContext, verseRequestId,
     passageError, isPassagePending } = useBook();
 
-  const { bibleData, currentChapter, setCurrentChapter, isLoading, error } = useBibleData(book, chapter);
+  const { bibleData, currentChapter, setCurrentChapter, isLoading, error, retry } = useBibleData(book, chapter);
   const invalidPassage = passageError || passageBoundsError(bibleData, chapter, verse);
   const isBibleReady = !isPassagePending && !invalidPassage && !isLoading && !error && currentChapter === chapter &&
     !!bibleData?.chapters?.[chapter];
@@ -79,9 +79,12 @@ const Book = () => {
           </Link>
         </div>
       ) : isLoading || isPassagePending ? (
-        <p>Loading {book}...</p>
+        <p role="status">Loading {book}...</p>
       ) : error ? (
-        <p style={{ color: 'red' }}>{error}</p>
+        <div role="alert">
+          <p style={{ color: 'red' }}>{error}</p>
+          <button type="button" onClick={retry}>Retry loading {book}</button>
+        </div>
       ) : bibleData && bibleData.chapters && bibleData.chapters.length > 0 ? (
         <div>
 

@@ -9,6 +9,7 @@ for (const extension of [".ts", ".tsx"]) {
   require.extensions[extension] = (module, filename) => {
     const { outputText } = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
       compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
         module: ts.ModuleKind.CommonJS,
         jsx: ts.JsxEmit.ReactJSX,
         esModuleInterop: true,
@@ -118,7 +119,7 @@ function bibleData(book) {
 
 async function resolveBook(index, book) {
   await act(async () => {
-    requests[index].resolve({ ok: true, json: async () => bibleData(book) });
+    requests[index].resolve({ ok: true, headers: new Headers({ "content-type": "application/json" }), json: async () => bibleData(book) });
   });
 }
 
@@ -188,6 +189,16 @@ test("rapid navigation cancels an old animation frame", async () => {
   await render(h(ScrollHarness, { book: "Exodus" }));
   await flushFrames();
   assert.deepEqual(scrolls, ["Exodus_1_5"]);
+});
+
+test("reader owns history scrolling while mounted and restores browser behavior on exit", async () => {
+  window.history.scrollRestoration = "auto";
+  await render(h(React.StrictMode, null, h(ScrollHarness)));
+  assert.equal(window.history.scrollRestoration, "manual");
+  await flushFrames();
+  await render(null);
+  assert.equal(window.history.scrollRestoration, "auto");
+  delete window.history.scrollRestoration;
 });
 
 test("book loading hides stale content and only the latest response can scroll", async () => {

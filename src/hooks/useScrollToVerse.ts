@@ -11,6 +11,15 @@ export const useScrollToVerse = (
   const completedRequest = useRef<string | null>(null);
 
   useLayoutEffect(() => {
+    // Reader URLs name a passage, not the last pixel position. Browser POP
+    // restoration can otherwise overwrite our scroll after React has rendered.
+    if (!("scrollRestoration" in window.history)) return;
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+
+  useLayoutEffect(() => {
     if (!ready || verse === null || verse === undefined) return;
     const key = JSON.stringify([book, chapter, verse, requestId]);
     if (completedRequest.current === key) return;

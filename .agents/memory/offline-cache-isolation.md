@@ -1,0 +1,22 @@
+---
+name: Offline cache isolation
+description: Why preview and production offline behavior must be separate, and storage must remain optional.
+---
+
+Keep the app's offline service worker out of development preview. Remove only this app's worker and disposable caches when recovering preview; preserve bookmarks, other storage, and unrelated workers.
+
+**Why:** Vite's generated dependency URLs can become invalid after updates. Preview was observed failing with 504 “Outdated Optimize Dep,” and internal skill-template tsconfig changes caused repeated reloads. Caching development modules adds another stale source of code.
+
+**How to apply:** Retain offline support for production builds, bypass development modules, and exclude workspace-internal templates from development watchers.
+
+Never let offline cache access turn a successful network response into a failed book load.
+
+**Why:** A controlled reproduction showed that a cache-storage exception discarded an HTTP 200 Esther download. This was a confirmed failure path, not proof of the cause of the user's historical screenshot.
+
+**How to apply:** Treat cache reads/writes as best-effort, keep network and storage error handling separate, and test denied storage as well as offline fallback. First worker installation must not reload and interrupt initial downloads; later updates still need their normal update behavior.
+
+A first visit must prepare the reader shell and all compiled dependencies explicitly, not just book JSON.
+
+**Why:** The initial document and assets load before service-worker control. Removing the first-install reload exposed an offline failure even after all books downloaded, because there was no cached reader to display them.
+
+**How to apply:** Test installation from empty caches with no subsequent online navigation, then open a passage and its assets offline. Keep first-install preparation nonfatal, and publish a cached shell only once its dependencies are saved.

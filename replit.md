@@ -28,9 +28,9 @@ Preferred communication style: Simple, everyday language.
 - **Rationale**: Splitting by book keeps individual file sizes manageable and allows lazy loading
 
 ### Progressive Web App (PWA)
-- **Service Worker** (`public/serviceWorker.js`): Implements a network-first caching strategy with offline fallback. Cache is versioned (`bible-study-v152`). Only caches same-origin GET requests and skips caching itself.
+- **Service Worker** (`public/serviceWorker.js`): Production-only network-first caching with offline fallback; cache writes cannot fail a successful download. Cache is versioned (`bible-study-v152`). Development modules are excluded. Preview startup unregisters only this app's worker and removes its disposable caches without touching bookmarks.
 - **Manifest** (`public/manifest.json`): Configured for standalone display mode with portrait orientation
-- **Update mechanism**: Custom `useServiceWorkerUpdate` hook detects new service worker versions and shows an `UpdateToast` component to prompt users to refresh
+- **Update mechanism**: `useServiceWorkerUpdate` manages production registration and update checks with listener cleanup. First installation does not reload the page; later worker replacements reload once.
 
 ### Client-Side Database (IndexedDB)
 - **Problem**: Need persistent local storage for user bookmarks without a backend

@@ -7,7 +7,7 @@ const { JSDOM } = require("jsdom");
 for (const extension of [".ts", ".tsx"]) {
   require.extensions[extension] = (module, filename) => {
     const { outputText } = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
       fileName: filename,
     });
     module._compile(outputText, filename);
@@ -84,7 +84,7 @@ async function mount(url, strict = false) {
 }
 
 async function finishLoad(book, index = requests.length - 1) {
-  await act(async () => requests[index].resolve({ ok: true, json: async () => data(book) }));
+  await act(async () => requests[index].resolve({ ok: true, headers: new Headers({ "content-type": "application/json" }), json: async () => data(book) }));
   await flushFrames();
 }
 
@@ -257,4 +257,54 @@ test("table of contents selects a shareable 1:1 link without carrying a prior pa
   await act(async () => exodus.click());
   await finishLoad("Exodus");
   assert.equal(window.location.pathname + window.location.search, "/Book/Exodus?chapter=1&verse=1");
+});
+
+test("failed book download offers a working retry without changing the selected passage or history", async (t) => {
+  t.mock.method(console, "error", () => {});
+  await mount("/Book/Esther?chapter=2&verse=3");
+  const historyLength = window.history.length;
+  await act(async () => requests[0].reject(new TypeError("Failed to fetch")));
+  assert.match(host.querySelector('[role="alert"]').textContent, /download was interrupted/);
+  await click("Retry loading Esther");
+  assert.equal(host.querySelector('[role="alert"]'), null);
+  assert.match(host.querySelector('[role="status"]').textContent, /Loading Esther/);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].signal.aborted, true);
+  await finishLoad("Esther");
+  assert.deepEqual(scrolls, ["Esther_2_3"]);
+  assert.equal(window.location.search, "?chapter=2&verse=3");
+  assert.equal(window.history.length, historyLength);
+});
+
+test("HTTP and invalid response errors stay actionable and recover on retry", async (t) => {
+  t.mock.method(console, "error", () => {});
+  await mount("/Book/Esther");
+  await act(async () => requests[0].resolve(new Response("Unavailable", { status: 503 })));
+  assert.match(host.querySelector('[role="alert"]').textContent, /HTTP 503/);
+  await click("Retry loading Esther");
+  await act(async () => requests[1].resolve(new Response("<html>unexpected</html>", {
+    headers: { "content-type": "text/html" },
+  })));
+  assert.match(host.querySelector('[role="alert"]').textContent, /did not return Bible data/);
+  await click("Retry loading Esther");
+  await act(async () => requests[2].resolve(new Response('{"book":"Esther"}', {
+    headers: { "content-type": "application/json" },
+  })));
+  assert.match(host.querySelector('[role="alert"]').textContent, /not a valid Bible book/);
+  await click("Retry loading Esther");
+  await finishLoad("Esther");
+  assert.ok(document.getElementById("Esther_1_1"));
+});
+
+test("an obsolete retry cannot replace a more recent book selection", async (t) => {
+  t.mock.method(console, "error", () => {});
+  await mount("/Book/Esther");
+  await act(async () => requests[0].reject(new TypeError("Failed to fetch")));
+  await click("Retry loading Esther");
+  await act(async () => context.selectPassage("John", 1, 3));
+  await finishLoad("John", 2);
+  await finishLoad("Esther", 1);
+  assert.equal(host.querySelector("h1").textContent, "John");
+  assert.deepEqual(scrolls, ["John_2_3"]);
+  assert.equal(host.querySelector('[role="alert"]'), null);
 });
