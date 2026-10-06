@@ -15,7 +15,7 @@ export const handleChapterChange = (
   if (!bibleData || !bibleData.chapters) return;
 
   const chapterNum = Number(inputChapter);
-  if (chapterNum >= 1 && chapterNum <= bibleData.chapters.length) {
+  if (Number.isSafeInteger(chapterNum) && chapterNum >= 1 && chapterNum <= bibleData.chapters.length) {
     setCurrentChapter(chapterNum - 1); // Adjust for zero-indexed
     setSelectedChapter(chapterNum - 1);
     closeModal();

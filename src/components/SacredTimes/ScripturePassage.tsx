@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import StrongsDefinitionModal from '../Book/StrongsDefinitionModal';
 import { useBook } from '../../context/BookContext';
 import StrongsDict from '../../data/strongsDictionary';
@@ -21,8 +20,7 @@ export const ScripturePassage: React.FC<ScripturePassageProps> = ({
   displayReference,
   linkToVerse
 }) => {
-  const { setBookTheme, setSelectedChapter, setVerseContext } = useBook();
-  const navigate = useNavigate();
+  const { selectPassage } = useBook();
 
   const [strongsModalOpen, setStrongsModalOpen] = useState(false);
   const [strongsData, setStrongsData] = useState<StrongsData[]>([]);
@@ -30,10 +28,7 @@ export const ScripturePassage: React.FC<ScripturePassageProps> = ({
   const [selectedVerse, setSelectedVerse] = useState<Verse | null>(null);
 
   const handleReferenceClick = () => {
-    setBookTheme(book);
-    setSelectedChapter(chapter - 1);
-    setVerseContext(linkToVerse);
-    navigate(`/Book/${book}`);
+    selectPassage(book, chapter - 1, linkToVerse);
   };
 
   const handleWordClick = (strongsRefs: string[], verse: Verse) => {

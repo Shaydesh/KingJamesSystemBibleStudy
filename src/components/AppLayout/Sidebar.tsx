@@ -2,6 +2,8 @@ import { RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { routes } from "../../routes/routes";
 import styles from "./Sidebar.module.css";
+import { useBook } from "../../context/BookContext";
+import { passageUrl } from "../../utils/Book/passageUrl";
 
 const Sidebar = ({
   isOpen,
@@ -13,6 +15,7 @@ const Sidebar = ({
   onClose: () => void;
 }) => {
   const location = useLocation();
+  const { book, chapter, verse } = useBook();
 
   const bibleRoutes = routes.filter(route => route.category === "bible");
   const calendarRoutes = routes.filter(route => route.category === "calendar");
@@ -39,7 +42,7 @@ const Sidebar = ({
           {bibleRoutes.map((route, index) => (
             <li key={index} className={styles.sidebarItem}>
               <Link
-                to={route.path}
+                to={route.path === "/Book/:bookName" ? passageUrl(book, chapter, verse) : route.path}
                 className={`${styles.sidebarLink} ${(route.path === "/Book/:bookName" &&
                   location.pathname.startsWith("/Book/")) ||
                   location.pathname === route.path

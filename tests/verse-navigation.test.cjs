@@ -77,6 +77,9 @@ afterEach(async () => {
 });
 
 async function render(element) {
+  if (element?.type === BookProvider) {
+    element = h(MemoryRouter, { initialEntries: ["/Book/Genesis"] }, element);
+  }
   await act(async () => root.render(element));
 }
 
@@ -97,7 +100,7 @@ function ReaderHarness() {
   context = useBook();
   const { book, chapter, verse, verseRequestId } = context;
   reader = useBibleData(book, chapter);
-  const ready = !reader.isLoading && !reader.error &&
+  const ready = !context.isPassagePending && !reader.isLoading && !reader.error &&
     reader.currentChapter === chapter && !!reader.bibleData?.chapters[chapter];
   useScrollToVerse(book, chapter, verse, ready, verseRequestId);
   return ready ? h("div", { id: `${book}_${chapter + 1}_${verse}` }, book) : h("p", null, "Loading");
@@ -260,6 +263,22 @@ test("unmount aborts loading and cleans up pending scroll work", async () => {
   assert.deepEqual(scrolls, []);
 });
 
+test("chapter picker rejects fractional chapters without changing the passage", () => {
+  const oldAlert = global.alert;
+  const errors = [];
+  global.alert = (message) => errors.push(message);
+  const unexpectedUpdate = () => assert.fail("invalid input must not navigate or close the picker");
+  try {
+    for (const input of ["1.5", "0", "-1", "NaN", "4"]) {
+      handleChapterChange(0, unexpectedUpdate, unexpectedUpdate, "Genesis",
+        bibleData("Genesis"), input, unexpectedUpdate, unexpectedUpdate);
+    }
+    assert.equal(errors.length, 5);
+  } finally {
+    global.alert = oldAlert;
+  }
+});
+
 const definition = (key, etymology, reference) => ({
   k: key, v: ["word", "word", "word", [etymology], ["definition"], ["usage"], [reference], "1"],
 });
@@ -272,8 +291,8 @@ function DefinitionHarness() {
   const [open, setOpen] = React.useState(false);
   const [data, setData] = React.useState([]);
   const [index, setIndex] = React.useState(0);
-  const { book, chapter, verse, verseRequestId } = useBook();
-  useScrollToVerse(book, chapter, verse, true, verseRequestId);
+  const { book, chapter, verse, verseRequestId, isPassagePending } = useBook();
+  useScrollToVerse(book, chapter, verse, !isPassagePending, verseRequestId);
   return h(React.Fragment, null,
     h("button", { id: "opener", onClick: () => { setData([entries[0]]); setOpen(true); } }, "Open"),
     h("div", { id: `${book}_${chapter + 1}_${verse}` }),

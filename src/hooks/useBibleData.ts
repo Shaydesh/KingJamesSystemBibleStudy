@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { loadBook } from "../utils/Book/loadBook";
 import bookNameToFileName from "../data/bookMap"; // updated to only map book names to filenames
 import { BibleBook } from "../types/BibleBook";
+import { isKnownBook } from "../utils/Book/passageUrl";
 
 export const useBibleData = (book: string, chapter: number) => {
   const [result, setResult] = useState<{
@@ -17,7 +18,7 @@ export const useBibleData = (book: string, chapter: number) => {
     let active = true;
     const fetchBook = async () => {
       const fileName = bookNameToFileName[book];
-      if (!fileName) {
+      if (!isKnownBook(book)) {
         setResult({ book, chapter, data: null, error: `Unknown book: ${book}` });
         return;
       }

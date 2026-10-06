@@ -10,9 +10,7 @@ interface DataTableProps {
 
 const DataTable: React.FC<DataTableProps> = ({ data }) => {
   const {
-    setBookTheme,
-    setSelectedChapter,
-    setVerseContext,
+    selectPassage,
     setLocationName,
     setLocationCoords,
   } = useBook();
@@ -20,11 +18,8 @@ const DataTable: React.FC<DataTableProps> = ({ data }) => {
   const navigate = useNavigate();
 
   const handleNavigateBook = React.useCallback((bookName: string, Chapter: number, Verse: number) => {
-    setBookTheme(bookName);
-    setSelectedChapter(Chapter - 1);
-    setVerseContext(Verse);
-    navigate(`/Book/${bookName}`);
-  }, [setBookTheme, setSelectedChapter, setVerseContext, navigate]);
+    selectPassage(bookName, Chapter - 1, Verse);
+  }, [selectPassage]);
 
   const handleNavigateMap = React.useCallback((coords: [number, number], location: string) => {
     setLocationName(location);

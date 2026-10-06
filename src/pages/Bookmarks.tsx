@@ -1,5 +1,4 @@
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { GroupedBookmarkList } from "../components/Bookmarks/BookmarkList";
 import { BookmarkSelectModal } from "../components/Bookmarks/BookmarkSelectModal";
 import { DeleteConfirmationModal } from "../components/Bookmarks/DeleteConfirmationModal";
@@ -10,9 +9,7 @@ import { groupBookmarksByTopic } from "../utils/Bookmarks/groupBookmarksByTopic"
 import { handleBookmarkDelete } from "../utils/Bookmarks/handleBookmarkDelete";
 
 const Bookmarks = () => {
-  const { chapter, setSelectedChapter } = useBook();
-  const { book, setBookTheme } = useBook();
-  const { verse, setVerseContext } = useBook();
+  const { selectPassage, verse } = useBook();
 
   const { bookmarks, setBookmarks, loading, setLoading } = useBookmarks();
   const {
@@ -30,22 +27,17 @@ const Bookmarks = () => {
     closeDeleteModal,
   } = useBookmarkModal();
 
-  const navigate = useNavigate();
-
   const handleNavigate = useCallback((bookName: string, Chapter: number, Verse: number) => {
     try {
       console.log("Navigate clicked verse " + Verse);
-      setBookTheme(bookName); // Store book
-      setSelectedChapter(Chapter - 1);
-      setVerseContext(Verse);
-      navigate(`/Book/${bookName}`);
+      selectPassage(bookName, Chapter - 1, Verse);
     } catch (error) {
       console.error("Error navigating:", error); // Handle the error
     } finally {
       // This will always run, regardless of whether an error occurred
       console.log("Navigation attempt finished.");
     }
-  }, [setBookTheme, setSelectedChapter, setVerseContext, navigate]);
+  }, [selectPassage]);
 
   const groupedBookmarks = groupBookmarksByTopic(bookmarks);
 

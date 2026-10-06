@@ -1,5 +1,4 @@
 import React, { useId, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useBook } from "../../context/BookContext";
 import { StrongsData, StrongsDictionary, Verse } from "../../types/BibleBook";
 import styles from "../Book/StrongsDefinitionModal.module.css";
@@ -28,12 +27,7 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
   openBookmarkModal,
   StrongsDict
 }) => {
-  const navigate = useNavigate();
-  const {
-    setBookTheme,
-    setSelectedChapter,
-    setVerseContext,
-  } = useBook();
+  const { selectPassage } = useBook();
 
   // History stack for back navigation
   const [strongsHistory, setStrongsHistory] = useState<StrongsData[][]>([]);
@@ -84,11 +78,8 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
     if (match) {
       const [, rawBookName, chapter, verse] = match;
       const bookName = normalizeBookName(rawBookName);
-      setBookTheme(bookName);
-      setSelectedChapter(parseInt(chapter) - 1);
-      setVerseContext(parseInt(verse));
+      selectPassage(bookName, Number(chapter) - 1, Number(verse));
       closeStrongsModal();
-      navigate(`/Book/${bookName}`);
     }
   };
 

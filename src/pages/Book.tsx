@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import ChapterNavigationModal from "../components/Book/ChapterNavigationModal";
 import ChapterNavigator from "../components/Book/ChapterNavigator";
 import ConfirmBookmarkSavedModal from "../components/Book/ConfirmBookmarkSavedModal";
@@ -12,13 +13,16 @@ import { useBookmarkTopics } from "../hooks/useBookmarkTopics";
 import { useScrollToVerse } from "../hooks/useScrollToVerse";
 import { StrongsData, Verse } from "../types/BibleBook";
 import { handleChapterChange } from "../utils/Book/handleChapterChange";
+import { isKnownBook, passageBoundsError, passageUrl } from "../utils/Book/passageUrl";
 
 const Book = () => {
 
-  const { book, chapter, setSelectedChapter, verse, setVerseContext, verseRequestId } = useBook();
+  const { book, chapter, setSelectedChapter, verse, setVerseContext, verseRequestId,
+    passageError, isPassagePending } = useBook();
 
   const { bibleData, currentChapter, setCurrentChapter, isLoading, error } = useBibleData(book, chapter);
-  const isBibleReady = !isLoading && !error && currentChapter === chapter &&
+  const invalidPassage = passageError || passageBoundsError(bibleData, chapter, verse);
+  const isBibleReady = !isPassagePending && !invalidPassage && !isLoading && !error && currentChapter === chapter &&
     !!bibleData?.chapters?.[chapter];
   useScrollToVerse(book, chapter, verse, isBibleReady, verseRequestId);
   const { topics, setTopics } = useBookmarkTopics();
@@ -67,7 +71,14 @@ const Book = () => {
     <div>
       <h1 className="bibleBookHeader">{book}</h1>
 
-      {isLoading ? (
+      {invalidPassage ? (
+        <div role="alert">
+          <p>{invalidPassage}</p>
+          <Link to={isKnownBook(book) ? passageUrl(book) : "/"}>
+            {isKnownBook(book) ? `Open ${book} 1:1` : "Choose a Bible book"}
+          </Link>
+        </div>
+      ) : isLoading || isPassagePending ? (
         <p>Loading {book}...</p>
       ) : error ? (
         <p style={{ color: 'red' }}>{error}</p>

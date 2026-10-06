@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import BookColumn from "../components/TableOfContents/BookColumn";
 import { useBook } from "../context/BookContext";
 import {
@@ -11,14 +10,10 @@ import {
 } from "../data/bibleBooks";
 
 const TableOfContents = () => {
-  const { setBookTheme, setSelectedChapter, setVerseContext } = useBook();
-  const navigate = useNavigate();
+  const { selectPassage } = useBook();
 
   const handleBookClick = (bookName: string) => {
-    setBookTheme(bookName);
-    setSelectedChapter(0);
-    setVerseContext(1);
-    navigate(`/Book/${bookName}`);
+    selectPassage(bookName);
   };
 
   return (
