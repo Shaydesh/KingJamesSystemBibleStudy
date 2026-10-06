@@ -1,0 +1,1 @@
+- [Test tooling constraints](test-tooling.md) — why DOM regression tests use Node’s runner and a Node-20-compatible jsdom release.

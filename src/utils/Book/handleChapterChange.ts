@@ -21,14 +21,6 @@ export const handleChapterChange = (
     closeModal();
 
     setVerseContext(1);
-    const verseId = `${book}_${chapterNum}_${1}`;
-    const verseElement = document.getElementById(verseId);
-
-    if (verseElement) {
-      verseElement.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else {
-      console.log(`Verse element not found for ID: ${verseId}`);
-    }
   } else {
     alert("Invalid chapter number.");
   }

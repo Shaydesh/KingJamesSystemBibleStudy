@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test tests/*.test.cjs",
     "preview": "vite preview"
   },
   "keywords": [],
@@ -19,6 +20,7 @@
     "@types/topojson-specification": "^1.0.5",
     "@vitejs/plugin-react": "^5.0.3",
     "baseline-browser-mapping": "^2.9.19",
+    "jsdom": "^26.1.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "typescript": "^5.2.2",

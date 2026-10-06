@@ -16,13 +16,5 @@ export const handleNextChapter = (
     setSelectedChapter(newChapter);
     setVerseContext(1);
 
-    const verseId = `${book}_${newChapter + 1}_${1}`;
-    const verseElement = document.getElementById(verseId);
-
-    if (verseElement) {
-      verseElement.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else {
-      console.log(`Verse element not found for ID: ${verseId}`);
-    }
   }
 }

@@ -1,49 +1,56 @@
 import { useEffect, useState } from "react";
-import { loadBook } from "../../src/utils/Book/loadBook"; // new lazy loader
+import { loadBook } from "../utils/Book/loadBook";
 import bookNameToFileName from "../data/bookMap"; // updated to only map book names to filenames
 import { BibleBook } from "../types/BibleBook";
 
 export const useBibleData = (book: string, chapter: number) => {
-  const [bibleData, setBibleData] = useState<BibleBook | null>(null);
+  const [result, setResult] = useState<{
+    book: string;
+    chapter: number;
+    data: BibleBook | null;
+    error: string | null;
+  } | null>(null);
   const [currentChapter, setCurrentChapter] = useState<number>(chapter);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
     const fetchBook = async () => {
-      setIsLoading(true);
-      setError(null);
-
       const fileName = bookNameToFileName[book];
       if (!fileName) {
-        setError(`Unknown book: ${book}`);
-        setBibleData(null);
-        setIsLoading(false);
+        setResult({ book, chapter, data: null, error: `Unknown book: ${book}` });
         return;
       }
 
       try {
-        const data = await loadBook(fileName);
-        setBibleData(data);
+        const data = await loadBook(fileName, controller.signal);
+        if (!active) return;
+        setResult({ book, chapter, data, error: null });
         setCurrentChapter(chapter);
-        setError(null);
       } catch (err) {
+        if (!active) return;
         console.error(`Failed to load book "${book}":`, err);
-        setError(`Failed to load ${book}. Please try again.`);
-        setBibleData(null);
-      } finally {
-        setIsLoading(false);
+        setResult({
+          book, chapter, data: null,
+          error: `Failed to load ${book}. Please try again.`,
+        });
       }
     };
 
     fetchBook();
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [book, chapter]);
 
+  // Suppress old content immediately, even before the loading effect runs.
+  const matchesRequest = result?.book === book && result?.chapter === chapter;
   return {
-    bibleData,
+    bibleData: matchesRequest ? result.data : null,
     currentChapter,
     setCurrentChapter,
-    isLoading,
-    error,
+    isLoading: !matchesRequest,
+    error: matchesRequest ? result.error : null,
   };
 };

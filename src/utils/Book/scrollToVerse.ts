@@ -4,7 +4,7 @@ export const scrollToVerse = (book: string, chapter: number, verse: string | num
 
   if (verseElement) {
     verseElement.scrollIntoView({ behavior: "smooth", block: "center" });
-  } else {
-    console.log(`Verse element not found for ID: ${verseId}`);
+    return true;
   }
+  return false;
 };

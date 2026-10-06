@@ -15,11 +15,12 @@ import { handleChapterChange } from "../utils/Book/handleChapterChange";
 
 const Book = () => {
 
-  const { book, chapter, setSelectedChapter, verse, setVerseContext } = useBook();
+  const { book, chapter, setSelectedChapter, verse, setVerseContext, verseRequestId } = useBook();
 
   const { bibleData, currentChapter, setCurrentChapter, isLoading, error } = useBibleData(book, chapter);
-  const isBibleReady = !!bibleData?.chapters?.length;
-  useScrollToVerse(book, chapter, verse, isBibleReady);
+  const isBibleReady = !isLoading && !error && currentChapter === chapter &&
+    !!bibleData?.chapters?.[chapter];
+  useScrollToVerse(book, chapter, verse, isBibleReady, verseRequestId);
   const { topics, setTopics } = useBookmarkTopics();
 
   const [modalOpen, setModalOpen] = useState<boolean>(false);
