@@ -169,10 +169,10 @@ test("chapter controls and explicit selection update URLs; repeated references s
   await finishLoad("John");
   await click("Next");
   assert.equal(window.location.search, "?chapter=2&verse=1");
-  await finishLoad("John");
+  await flushFrames();
   await click("Prev");
   assert.equal(window.location.search, "?chapter=1&verse=1");
-  await finishLoad("John");
+  await flushFrames();
   await act(async () => context.selectPassage("John", 0, 3));
   await flushFrames();
   const historyLength = window.history.length;
@@ -182,8 +182,31 @@ test("chapter controls and explicit selection update URLs; repeated references s
   assert.equal(window.location.search, "?chapter=1&verse=3");
   assert.equal(window.history.length, historyLength);
   assert.equal(requests.length, requestCount);
+  assert.equal(requests.length, 1, "chapter and verse selections need only the initial download");
   assert.deepEqual(scrolls, ["John_1_5", "John_2_1", "John_1_1", "John_1_3", "John_1_3"]);
   assert.equal(document.activeElement.id, "John_1_3");
+});
+
+test("same-book back/forward restores chapter content and focus without another download", async () => {
+  await mount("/Book/John?chapter=1&verse=1");
+  await finishLoad("John");
+  await act(async () => context.selectPassage("John", 2, 4));
+  await flushFrames();
+  const historyLength = window.history.length;
+  assert.ok(document.getElementById("John_3_4"));
+  assert.equal(document.getElementById("John_1_1"), null);
+  await go(-1);
+  await flushFrames();
+  assert.equal(window.location.search, "?chapter=1&verse=1");
+  assert.equal(document.activeElement.id, "John_1_1");
+  assert.equal(document.getElementById("John_3_4"), null);
+  await go(1);
+  await flushFrames();
+  assert.equal(window.location.search, "?chapter=3&verse=4");
+  assert.equal(document.activeElement.id, "John_3_4");
+  assert.equal(requests.length, 1);
+  assert.equal(window.history.length, historyLength);
+  assert.deepEqual(scrolls, ["John_1_1", "John_3_4", "John_1_1", "John_3_4"]);
 });
 
 test("browser back/forward restores verses, chapters, and books without replacing history", async () => {
@@ -235,15 +258,16 @@ test("invalid or missing passages show an error and recovery link, never content
   await finishLoad("John");
   assert.match(host.querySelector('[role="alert"]').textContent, /positive whole number/);
   await act(async () => navigate("/Book/John?chapter=999&verse=1"));
-  await finishLoad("John");
+  await flushFrames();
   assert.match(host.querySelector('[role="alert"]').textContent, /Chapter 999/);
   await act(async () => navigate("/Book/John?chapter=2&verse=999"));
-  await finishLoad("John");
+  await flushFrames();
   assert.match(host.querySelector('[role="alert"]').textContent, /Verse 999/);
   assert.equal(host.querySelector('[role="alert"] a').getAttribute("href"), "/Book/John?chapter=1&verse=1");
   assert.deepEqual(scrolls, []);
   await act(async () => host.querySelector('[role="alert"] a').click());
-  await finishLoad("John");
+  await flushFrames();
+  assert.equal(requests.length, 1);
   assert.equal(host.querySelector('[role="alert"]'), null);
   assert.equal(scrolls.at(-1), "John_1_1");
 });
@@ -274,6 +298,10 @@ test("failed book download offers a working retry without changing the selected 
   assert.deepEqual(scrolls, ["Esther_2_3"]);
   assert.equal(window.location.search, "?chapter=2&verse=3");
   assert.equal(window.history.length, historyLength);
+  await click("Next");
+  await flushFrames();
+  assert.equal(requests.length, 2, "a successful retry is reused for later chapters");
+  assert.equal(document.activeElement.id, "Esther_3_1");
 });
 
 test("HTTP and invalid response errors stay actionable and recover on retry", async (t) => {

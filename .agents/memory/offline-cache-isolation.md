@@ -20,3 +20,9 @@ A first visit must prepare the reader shell and all compiled dependencies explic
 **Why:** The initial document and assets load before service-worker control. Removing the first-install reload exposed an offline failure even after all books downloaded, because there was no cached reader to display them.
 
 **How to apply:** Test installation from empty caches with no subsequent online navigation, then open a passage and its assets offline. Keep first-install preparation nonfatal, and publish a cached shell only once its dependencies are saved.
+
+Keep same-book chapter reuse separate from persistent offline caching and shared in-flight requests.
+
+**Why:** Chapter navigation only needs the current successful download. A shared promise cache would couple cancellation across reader instances, while retaining many parsed books would expand mobile memory use without helping this case.
+
+**How to apply:** Keep this optimization reader-local and bounded to the active book. Preserve explicit Retry as a fresh attempt, and require a separate justification before introducing cross-book or shared-request caching.

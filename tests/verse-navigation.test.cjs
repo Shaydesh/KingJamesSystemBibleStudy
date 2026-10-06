@@ -250,19 +250,77 @@ test("chapter controls scroll once, after the newly selected chapter renders", a
     context.setSelectedChapter, context.book, reader.bibleData, context.setVerseContext);
   await act(async () => next());
   await flushFrames();
-  assert.equal(scrolls.length, 1);
-  await resolveBook(1, "Genesis");
-  await flushFrames();
   assert.equal(reader.currentChapter, 1);
+  assert.equal(document.activeElement.id, "Genesis_2_1");
   await act(async () => handlePreviousChapter(reader.currentChapter, reader.setCurrentChapter,
     context.setSelectedChapter, context.book, context.setVerseContext));
-  await resolveBook(2, "Genesis");
   await flushFrames();
+  assert.equal(document.activeElement.id, "Genesis_1_1");
   await act(async () => handleChapterChange(reader.currentChapter, reader.setCurrentChapter,
     context.setSelectedChapter, context.book, reader.bibleData, "3", () => {}, context.setVerseContext));
-  await resolveBook(3, "Genesis");
   await flushFrames();
+  assert.equal(requests.length, 1, "all chapter controls reuse the loaded book");
+  assert.equal(reader.currentChapter, 2);
+  assert.equal(document.activeElement.id, "Genesis_3_1");
   assert.deepEqual(scrolls, ["Genesis_1_1", "Genesis_2_1", "Genesis_1_1", "Genesis_3_1"]);
+});
+
+test("chapter changes during a download still cancel it and ignore its late result", async () => {
+  await render(h(BookProvider, null, h(ReaderHarness)));
+  await act(async () => context.selectPassage("Genesis", 2, 1));
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].signal.aborted, true);
+  await resolveBook(0, "Genesis");
+  await flushFrames();
+  assert.equal(reader.bibleData, null);
+  assert.deepEqual(scrolls, []);
+  await resolveBook(1, "Genesis");
+  await flushFrames();
+  assert.equal(reader.currentChapter, 2);
+  assert.deepEqual(scrolls, ["Genesis_3_1"]);
+  assert.equal(document.activeElement.id, "Genesis_3_1");
+  await act(async () => context.selectPassage("Genesis", 1, 1));
+  await flushFrames();
+  assert.equal(requests.length, 2);
+  assert.equal(document.activeElement.id, "Genesis_2_1");
+});
+
+test("late canceled results cannot replace the reusable book or seed a later visit", async () => {
+  await render(h(BookProvider, null, h(ReaderHarness)));
+  await act(async () => context.selectPassage("Exodus", 0, 1));
+  await resolveBook(1, "Exodus");
+  await resolveBook(0, "Genesis");
+  await act(async () => context.selectPassage("Exodus", 1, 1));
+  await flushFrames();
+  assert.equal(requests.length, 2);
+  assert.equal(reader.bibleData.book, "Exodus");
+  assert.equal(document.activeElement.id, "Exodus_2_1");
+  await act(async () => context.selectPassage("Genesis", 1, 1));
+  assert.equal(requests.length, 3, "returning to a canceled book must download it");
+  assert.equal(reader.bibleData, null);
+  await resolveBook(2, "Genesis");
+  await flushFrames();
+  assert.equal(document.activeElement.id, "Genesis_2_1");
+});
+
+test("retry bypasses previously successful data and never reuses a failed result", async (t) => {
+  t.mock.method(console, "error", () => {});
+  await render(h(BookProvider, null, h(ReaderHarness)));
+  await resolveBook(0, "Genesis");
+  await act(async () => reader.retry());
+  assert.equal(requests.length, 2);
+  assert.equal(reader.bibleData, null);
+  await act(async () => requests[1].reject(new TypeError("Failed to fetch")));
+  assert.match(reader.error, /download was interrupted/);
+  await act(async () => context.selectPassage("Genesis", 1, 1));
+  assert.equal(requests.length, 3, "a chapter change after an error must try downloading again");
+  assert.equal(reader.isLoading, true);
+  await resolveBook(2, "Genesis");
+  await act(async () => context.selectPassage("Genesis", 2, 1));
+  await flushFrames();
+  assert.equal(requests.length, 3);
+  assert.equal(reader.error, null);
+  assert.equal(document.activeElement.id, "Genesis_3_1");
 });
 
 test("unmount aborts loading and cleans up pending scroll work", async () => {
