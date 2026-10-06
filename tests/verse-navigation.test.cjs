@@ -18,6 +18,9 @@ for (const extension of [".ts", ".tsx"]) {
     module._compile(outputText, filename);
   };
 }
+require.extensions[".css"] = (module) => {
+  module.exports = new Proxy({}, { get: (_, key) => key === "__esModule" ? false : key });
+};
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>");
 Object.defineProperty(global, "navigator", { value: dom.window.navigator, configurable: true });
@@ -37,6 +40,10 @@ const { BookProvider, useBook } = require("../src/context/BookContext.tsx");
 const { handleNextChapter } = require("../src/utils/Book/handleNextChapter.ts");
 const { handlePreviousChapter } = require("../src/utils/Book/handlePreviousChapter.ts");
 const { handleChapterChange } = require("../src/utils/Book/handleChapterChange.ts");
+const { MemoryRouter } = require("react-router-dom");
+const StrongsDefinitionModal = require("../src/components/Book/StrongsDefinitionModal.tsx").default;
+const ChapterNavigationModal = require("../src/components/Book/ChapterNavigationModal.tsx").default;
+const ChapterNavigator = require("../src/components/Book/ChapterNavigator.tsx").default;
 
 let root, host, scrolls, frames, frameId, requests, reader, context;
 const originalFetch = global.fetch;
@@ -206,6 +213,7 @@ test("book loading hides stale content and only the latest response can scroll",
   await flushFrames();
   assert.equal(reader.bibleData.book, "Leviticus");
   assert.deepEqual(scrolls, ["Genesis_1_1", "Leviticus_1_1"]);
+  assert.equal(document.activeElement.id, "Leviticus_1_1", "focus waits for the latest book to load");
 });
 
 test("repeated context selection scrolls without refetching the same chapter", async () => {
@@ -250,4 +258,130 @@ test("unmount aborts loading and cleans up pending scroll work", async () => {
   await resolveBook(0, "Genesis");
   await flushFrames();
   assert.deepEqual(scrolls, []);
+});
+
+const definition = (key, etymology, reference) => ({
+  k: key, v: ["word", "word", "word", [etymology], ["definition"], ["usage"], [reference], "1"],
+});
+const entries = [
+  definition("H1", "From H2", "Genesis 1:1"),
+  definition("H2", "root", "2 Kings 2:3"),
+];
+
+function DefinitionHarness() {
+  const [open, setOpen] = React.useState(false);
+  const [data, setData] = React.useState([]);
+  const [index, setIndex] = React.useState(0);
+  const { book, chapter, verse, verseRequestId } = useBook();
+  useScrollToVerse(book, chapter, verse, true, verseRequestId);
+  return h(React.Fragment, null,
+    h("button", { id: "opener", onClick: () => { setData([entries[0]]); setOpen(true); } }, "Open"),
+    h("div", { id: `${book}_${chapter + 1}_${verse}` }),
+    h(StrongsDefinitionModal, {
+      strongsModalOpen: open, setStrongsModalOpen: setOpen,
+      strongsData: data, setStrongsData: setData,
+      currentStrongsIndex: index, setCurrentStrongsIndex: setIndex,
+      selectedVerse: null, openBookmarkModal: () => {},
+      StrongsDict: { dictionary: entries },
+    }));
+}
+
+async function click(element) {
+  assert.ok(element, "control exists");
+  await act(async () => { element.focus(); element.click(); });
+}
+
+async function key(key, shiftKey = false) {
+  await act(async () => document.activeElement.dispatchEvent(
+    new dom.window.KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })));
+}
+
+function button(text) {
+  return [...host.querySelectorAll("button")].find((element) => element.textContent.trim() === text);
+}
+
+test("Strong’s dialog enters focus, cycles Tab, restores opener, and removes focus listeners", async () => {
+  await render(h(React.StrictMode, null, h(MemoryRouter, null, h(BookProvider, null, h(DefinitionHarness)))));
+  await click(document.getElementById("opener"));
+  const dialog = host.querySelector('[role="dialog"]');
+  assert.equal(dialog.getAttribute("aria-modal"), "true");
+  assert.equal(document.activeElement, dialog);
+  await key("Tab", true);
+  assert.equal(document.activeElement, button("Close"));
+  await key("Tab");
+  assert.equal(document.activeElement.getAttribute("aria-label"), "Close Strong’s definition");
+  await key("Escape");
+  assert.equal(host.querySelector('[role="dialog"]'), null);
+  assert.equal(document.activeElement.id, "opener");
+  const outside = document.createElement("button");
+  host.appendChild(outside);
+  outside.focus();
+  assert.equal(document.activeElement, outside, "closed modal no longer captures focus");
+});
+
+test("etymology replacement retains dialog focus and reference navigation focuses the correct verse", async () => {
+  await render(h(MemoryRouter, null, h(BookProvider, null, h(DefinitionHarness))));
+  await flushFrames();
+  await click(document.getElementById("opener"));
+  assert.equal(button("H2").type, "button");
+  await click(button("H2"));
+  assert.ok(host.querySelector('[role="dialog"]').contains(document.activeElement));
+  assert.ok(button("Back (1)"));
+  await click(button("Back (1)"));
+  assert.ok(button("H2"));
+  await click(button("H2"));
+  await click(button("2 Kings 2:3"));
+  await flushFrames();
+  assert.equal(host.querySelector('[role="dialog"]'), null);
+  assert.equal(scrolls.at(-1), "II Kings_2_3");
+  assert.equal(document.activeElement.id, "II Kings_2_3");
+  assert.equal(document.activeElement.tabIndex, -1);
+  document.getElementById("opener").focus();
+  assert.equal(document.activeElement.id, "opener");
+});
+
+test("reopening the same first-appears reference closes and focuses the verse each time", async () => {
+  await render(h(MemoryRouter, null, h(BookProvider, null, h(DefinitionHarness))));
+  await flushFrames();
+  for (let i = 0; i < 2; i++) {
+    await click(document.getElementById("opener"));
+    await click(button("Genesis 1:1"));
+    await flushFrames();
+    assert.equal(document.activeElement.id, "Genesis_1_1");
+    assert.equal(host.querySelector('[role="dialog"]'), null);
+  }
+  assert.deepEqual(scrolls, ["Genesis_1_1", "Genesis_1_1", "Genesis_1_1"]);
+});
+
+function ChapterHarness() {
+  const [open, setOpen] = React.useState(false);
+  const [input, setInput] = React.useState("");
+  const [chapter, setChapter] = React.useState(0);
+  const close = () => setOpen(false);
+  const load = () => { setChapter(Number(input) - 1); close(); };
+  const props = {
+    currentChapter: chapter, setCurrentChapter: setChapter, setSelectedChapter: () => {},
+    book: "Genesis", bibleData: bibleData("Genesis"), setVerseContext: () => {},
+  };
+  return h(React.Fragment, null,
+    h(ChapterNavigator, { ...props, setModalOpen: setOpen }),
+    h(ChapterNavigationModal, {
+      ...props, modalOpen: open, closeModal: close,
+      inputChapter: input, setInputChapter: setInput, handleChapterChange: load,
+      handleKeyDown: (event) => { if (event.key === "Enter") load(); },
+    }));
+}
+
+test("chapter picker uses a native button, focuses the input, and restores heading on dismissal", async () => {
+  await render(h(ChapterHarness));
+  const opener = host.querySelector('h2 button');
+  assert.equal(opener.type, "button");
+  await click(opener);
+  assert.equal(document.activeElement.getAttribute("aria-label"), "Chapter number");
+  await key("Escape");
+  assert.equal(document.activeElement, opener);
+  assert.equal(host.querySelector('[role="dialog"]'), null);
+  await click(opener);
+  await click(host.querySelector('button[aria-label="Close chapter selection"]'));
+  assert.equal(document.activeElement, opener);
 });

@@ -18,7 +18,7 @@ export const useScrollToVerse = (
     let observer: MutationObserver | undefined;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const attemptScroll = () => {
-      if (!scrollToVerse(book, chapter, verse)) return false;
+      if (!scrollToVerse(book, chapter, verse, requestId > 0)) return false;
       completedRequest.current = key;
       observer?.disconnect();
       clearTimeout(timeout);

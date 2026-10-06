@@ -43,8 +43,20 @@
  }
 
  .clickableWord {
+     background: none;
+     border: 0;
+     padding: 0;
+     color: inherit;
+     font: inherit;
+     text-align: inherit;
      cursor: pointer;
      transition: color 0.15s ease;
+ }
+
+ .clickableWord:focus-visible,
+ .bibleVerseDiv:focus-visible {
+     outline: 3px solid #4a3728;
+     outline-offset: 3px;
  }
 
  .clickableWord:hover {

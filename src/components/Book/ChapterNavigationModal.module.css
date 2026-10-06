@@ -198,3 +198,21 @@
     border-color: #007bff;
     outline: none;
 }
+
+.modalContent button.close {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    width: auto;
+    color: #777;
+    font-size: 28px;
+    font-weight: bold;
+    transform: none;
+}
+
+.modalContent button:focus-visible,
+.topicSearch input:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 3px;
+}

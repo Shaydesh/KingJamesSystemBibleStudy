@@ -41,8 +41,11 @@ const ChapterNavigator: React.FC<ChapterNavigatorProps> = ({
             Prev
           </button>
 
-          <h2 className={styles.bibleChapterHeader} onClick={openModal}>
-            Chapter {bibleData.chapters[currentChapter].chapter}
+          <h2 className={styles.bibleChapterHeader}>
+            <button type="button" className={styles.chapterPicker} onClick={openModal}
+              aria-haspopup="dialog" aria-label={`Choose chapter, current chapter ${bibleData.chapters[currentChapter].chapter}`}>
+              Chapter {bibleData.chapters[currentChapter].chapter}
+            </button>
           </h2>
 
           <button

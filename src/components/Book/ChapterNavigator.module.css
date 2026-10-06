@@ -38,6 +38,20 @@
     cursor: pointer;
 }
 
+.chapterPicker {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.chapterPicker:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 4px;
+}
+
 .nextChapterButton {
     background: transparent;
     border: 1px solid #ccc;

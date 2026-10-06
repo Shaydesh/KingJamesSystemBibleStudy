@@ -84,12 +84,13 @@ const VerseDisplay: React.FC<VerseDisplayProps> = ({
 
                       return (
                         <React.Fragment key={phraseIndex}>
-                          <span
+                          <button
+                            type="button"
                             className={styles.clickableWord}
                             onClick={() => handleWordClick(strongsRefs, verse)}
                           >
                             {displayPhrase}
-                          </span>
+                          </button>
                           {phraseIndex < verse.v.length - 1 ? ' ' : ''}
                         </React.Fragment>
                       );

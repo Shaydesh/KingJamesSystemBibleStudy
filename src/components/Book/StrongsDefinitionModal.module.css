@@ -193,6 +193,42 @@
     border-bottom-color: #2c1810;
 }
 
+/* Override the modal's full-size action buttons for inline references. */
+.modalContent button.referenceLink,
+.modalContent button.close {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    width: auto;
+    max-width: none;
+    font: inherit;
+    transform: none;
+}
+
+.modalContent button.referenceLink {
+    color: #4a3728;
+    border-bottom: 1px dotted #8b7355;
+}
+
+.modalContent button.referenceLink:hover {
+    color: #2c1810;
+    border-bottom-color: #2c1810;
+}
+
+.modalContent button.close {
+    color: #777;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.modalContent:focus-visible,
+.modalContent button:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 3px;
+}
+
 @media (max-width: 600px) {
 
     [lang="he"].hebrewText {

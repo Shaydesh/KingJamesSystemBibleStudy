@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBook } from "../../context/BookContext";
 import { StrongsData, StrongsDictionary, Verse } from "../../types/BibleBook";
 import styles from "../Book/StrongsDefinitionModal.module.css";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 
 interface StrongsDefinitionModalProps {
   strongsModalOpen: boolean,
@@ -73,6 +74,9 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
     setStrongsHistory([]);
   };
 
+  const titleId = useId();
+  const dialogRef = useDialogFocus(strongsModalOpen, closeStrongsModal);
+
   // Parse reference string like "Genesis 1:1" and navigate to the book
   const handleNavigateToReference = (reference: string) => {
     // Match pattern: "Book Name Chapter:Verse"
@@ -123,13 +127,14 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
       // Check if this part is a Strong's number (H or G followed by digits)
       if (/^[HG]\d+$/.test(part)) {
         return (
-          <span
+          <button
+            type="button"
             key={index}
             className={styles.referenceLink}
             onClick={() => handleStrongsNumberClick(part)}
           >
             {part}
-          </span>
+          </button>
         );
       }
       return <span key={index}>{part}</span>;
@@ -157,11 +162,12 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
     <>
       {strongsModalOpen && strongsData && (
         <div className={styles.modal} onClick={handleOverlayClick}>
-          <div className={styles.modalContent}>
+          <div className={styles.modalContent} ref={dialogRef} role="dialog"
+            aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
             {strongsData.length === 1 && (
-              <span className={styles.close} onClick={closeStrongsModal}>
+              <button type="button" className={styles.close} onClick={closeStrongsModal} aria-label="Close Strong’s definition">
                 &times;
-              </span>
+              </button>
             )}
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", }}>
@@ -169,6 +175,7 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
               {strongsData.length > 1 && (
 
                 <button
+                  aria-label="Previous definition"
                   onClick={handlePreviousDefinition}
                   disabled={currentStrongsIndex === 0}
                   style={{
@@ -186,10 +193,11 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
                 </button>
               )}
 
-              <h2 style={{ whiteSpace: "nowrap" }}>Strong's Definition</h2>
+              <h2 id={titleId} style={{ whiteSpace: "nowrap" }}>Strong's Definition</h2>
 
               {strongsData.length > 1 && (
                 <button
+                  aria-label="Next definition"
                   onClick={handleNextDefinition}
                   disabled={currentStrongsIndex === strongsData.length - 1}
                   style={{
@@ -240,12 +248,13 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
                     <strong>Strong's Num. First Appears:</strong>{" "}
                     {currentEntry.v[6]?.map((ref, index) => (
                       <span key={index}>
-                        <span
+                        <button
+                          type="button"
                           className={styles.referenceLink}
                           onClick={() => handleNavigateToReference(ref)}
                         >
                           {ref}
-                        </span>
+                        </button>
                         {index < (currentEntry.v[6]?.length || 0) - 1 && ", "}
                       </span>
                     ))}
