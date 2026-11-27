@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BibleBook } from "../types/BibleBook";
-import { isBookSavedOffline, offlineErrorMessage, saveBookOffline } from "../utils/Book/offlineBooks";
+import { isBookSavedOffline, offlineErrorMessage, saveBookOffline, OFFLINE_BOOKS_CHANGED } from "../utils/Book/offlineBooks";
 
 type Phase = "checking" | "unsaved" | "saving" | "saved" | "error";
 type State = { book: string; phase: Phase; message?: string; failedAction?: "check" | "save" };
@@ -35,11 +35,13 @@ export function useOfflineBook(book: string, data: BibleBook, enabled = true) {
     const check = () => { void refresh(); };
     window.addEventListener("focus", check);
     window.addEventListener("online", check);
+    window.addEventListener(OFFLINE_BOOKS_CHANGED, check);
     navigator.serviceWorker?.addEventListener("controllerchange", check);
     return () => {
       generation.current++;
       window.removeEventListener("focus", check);
       window.removeEventListener("online", check);
+      window.removeEventListener(OFFLINE_BOOKS_CHANGED, check);
       navigator.serviceWorker?.removeEventListener("controllerchange", check);
     };
   }, [refresh, enabled]);

@@ -3,6 +3,7 @@ import BookSidebarLabel from "../components/AppLayout/BookSidebarLabel";
 import BiblicalTimeline from "../pages/BiblicalTimeLline";
 import Book from "../pages/Book";
 import Bookmarks from "../pages/Bookmarks";
+import SavedBooks from "../pages/SavedBooks";
 import Map from '../pages/Map';
 import MiraclesOfJesus from "../pages/MiraclesOfJesus";
 import MiraclesOfTheHolySpirit from "../pages/MiraclesOfTheHolySpirit";
@@ -23,6 +24,12 @@ export const routes = [
     path: "/BookMarks",
     sidebar: () => <div>Bookmarks</div>,
     main: () => <Bookmarks />,
+    category: "bible",
+  },
+  {
+    path: "/saved-books",
+    sidebar: () => <div>Saved books</div>,
+    main: () => <SavedBooks preview={import.meta.env.DEV} />,
     category: "bible",
   },
   {
