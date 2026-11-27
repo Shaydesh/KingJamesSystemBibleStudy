@@ -29,6 +29,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Progressive Web App (PWA)
 - **Service Worker** (`public/serviceWorker.js`): Production-only network-first caching with offline fallback; cache writes cannot fail a successful download. Cache is versioned (`bible-study-v152`). Development modules are excluded. Preview startup unregisters only this app's worker and removes its disposable caches without touching bookmarks.
+- **Offline books**: Users explicitly save the current complete book from the reader. Ordinary reading does not persist new books and there is no whole-Bible prefetch. The app shell and compiled assets still cache automatically; existing saved books remain usable.
 - **Manifest** (`public/manifest.json`): Configured for standalone display mode with portrait orientation
 - **Update mechanism**: `useServiceWorkerUpdate` manages production registration and update checks with listener cleanup. First installation does not reload the page; later worker replacements reload once.
 

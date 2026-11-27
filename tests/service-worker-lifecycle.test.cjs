@@ -23,7 +23,10 @@ class Target extends EventTarget {
 let workers, registration, reloads, registered, prefetched, removed, deleted, intervals;
 let cleanups;
 const originalSet = global.setInterval, originalClear = global.clearInterval;
-const appWorker = { scriptURL: "https://reader.test/serviceWorker.js", postMessage: () => { prefetched++; } };
+const appWorker = { scriptURL: "https://reader.test/serviceWorker.js", postMessage: (message) => {
+  assert.equal(message, "PREPARE_OFFLINE_SHELL", "never request a whole-Bible download");
+  prefetched++;
+} };
 beforeEach(() => {
   reloads = registered = prefetched = removed = 0;
   deleted = [];

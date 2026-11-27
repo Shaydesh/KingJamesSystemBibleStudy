@@ -15,6 +15,8 @@ const Header = ({ onToggleSidebar, isSidebarOpen, menuButtonRef }: {
     </button>
     <h1 className={styles.appTitle}>System Bible Study</h1>
     <InstallPrompt />
+    <div id="book-offline-action" data-offline-preview={import.meta.env.DEV}
+      className={styles.bookAction} />
   </div>
 );
 

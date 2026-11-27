@@ -6,6 +6,7 @@ import ConfirmBookmarkSavedModal from "../components/Book/ConfirmBookmarkSavedMo
 import SaveBookmarkModal from "../components/Book/SaveBookmarkModal";
 import StrongsDefinitionModal from "../components/Book/StrongsDefinitionModal";
 import VerseDisplay from "../components/Book/VerseDisplay";
+import BookOfflineAction from "../components/Book/BookOfflineAction";
 import { useBook } from "../context/BookContext";
 import StrongsDict from "../data/strongsDictionary";
 import { useBibleData } from "../hooks/useBibleData";
@@ -87,6 +88,7 @@ const Book = () => {
         </div>
       ) : bibleData && bibleData.chapters && bibleData.chapters.length > 0 ? (
         <div>
+          <BookOfflineAction book={book} data={bibleData} />
 
           <ChapterNavigator
             currentChapter={currentChapter}

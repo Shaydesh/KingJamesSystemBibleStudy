@@ -3,18 +3,6 @@ const CACHE_PREFIX = "bible-study-";
 // Filled by the production build; an empty list deliberately skips dev modules.
 const SHELL_ASSETS = [];
 
-const ALL_BOOKS = [
-  "Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth",
-  "1Samuel","2Samuel","1Kings","2Kings","1Chronicles","2Chronicles","Ezra","Nehemiah",
-  "Esther","Job","Psalms","Proverbs","Ecclesiastes","SongofSolomon","Isaiah","Jeremiah",
-  "Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah",
-  "Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke",
-  "John","Acts","Romans","1Corinthians","2Corinthians","Galatians","Ephesians",
-  "Philippians","Colossians","1Thessalonians","2Thessalonians","1Timothy","2Timothy",
-  "Titus","Philemon","Hebrews","James","1Peter","2Peter","1John","2John","3John",
-  "Jude","Revelation"
-];
-
 // The first page loaded before this worker existed. Save its shell and compiled
 // dependencies explicitly; no reload is needed to make that first visit offline-ready.
 self.addEventListener("install", (event) => {
@@ -105,7 +93,11 @@ async function networkFirst(request) {
   try {
     response = await fetch(request);
   } catch (error) {
-    return (await offlineResponse(request)) || new Response("Offline", { status: 503 });
+    return (await offlineResponse(request)) || new Response("Offline", {
+      status: 503,
+      headers: new URL(request.url).pathname.startsWith("/books/")
+        ? { "X-Offline-Book-Missing": "1" } : {},
+    });
   }
 
   if (response.status >= 500) {
@@ -120,7 +112,12 @@ async function networkFirst(request) {
 async function cachedResponse(request) {
   try {
     const cache = await caches.open(CACHE_NAME);
-    const response = await cache.match(request);
+    const url = new URL(typeof request === "string" ? request : request.url, self.location.origin);
+    // These public, content-hashed files have identical bytes for all origins.
+    // Some hosts add Vary: Origin, but module/style tags and install-time fetches
+    // send different Origin headers. Do not let that hide a saved asset offline.
+    const immutableAsset = url.origin === self.location.origin && url.pathname.startsWith("/assets/");
+    const response = await cache.match(request, { ignoreVary: immutableAsset });
     return response?.ok ? response : undefined;
   } catch (error) {
     console.warn("[SW] Cache read unavailable:", error);
@@ -138,8 +135,9 @@ async function offlineResponse(request) {
 async function cacheResponse(request, response) {
   try {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/books/") &&
-      !/application\/json|\+json/.test(response.headers.get("content-type") || "")) return;
+    // Reading a book does not opt it into offline storage. Only the reader's
+    // explicit Save book offline action writes books; existing copies stay usable.
+    if (url.pathname.startsWith("/books/")) return;
     const cache = await caches.open(CACHE_NAME);
     await cache.put(request, response.clone());
     if (request.mode === "navigate" && response.headers.get("content-type")?.includes("text/html")) {
@@ -150,51 +148,16 @@ async function cacheResponse(request, response) {
   }
 }
 
-// Background prefetch: cache all Bible books that aren't already cached
-async function prefetchBooks() {
-  let cache;
-  try {
-    cache = await caches.open(CACHE_NAME);
-  } catch (error) {
-    console.warn("[SW] Offline prefetch unavailable:", error);
-    return;
-  }
-  let cached = 0;
-  let skipped = 0;
-
-  for (const book of ALL_BOOKS) {
-    const url = `/books/${book}.json`;
-    try {
-      const existing = await cache.match(url);
-      if (existing?.ok) {
-        skipped++;
-        continue;
-      }
-      const response = await fetch(url);
-      if (response.ok && /application\/json|\+json/.test(response.headers.get("content-type") || "")) {
-        await cache.put(url, response);
-        cached++;
-      }
-    } catch (e) {
-      // Offline or failed — stop prefetching, user can retry later
-      console.log("[SW] Prefetch stopped (offline?), cached", cached, "books");
-      return;
-    }
-  }
-
-  console.log("[SW] Prefetch complete:", cached, "new,", skipped, "already cached");
-}
-
-// Listen for prefetch message from the client
-let prefetchInProgress;
+// Retry only shell setup. Old open tabs may still send PREFETCH_BOOKS:
+// deliberately ignore it rather than starting a whole-Bible download.
+let shellPreparation;
 self.addEventListener("message", (event) => {
-  if (event.data === "PREFETCH_BOOKS") {
-    if (!prefetchInProgress) {
-      // Retry shell preparation too if install happened during a network/cache failure.
-      prefetchInProgress = precacheShell().then(prefetchBooks)
-        .finally(() => { prefetchInProgress = undefined; });
+  if (event.data === "PREPARE_OFFLINE_SHELL") {
+    if (!shellPreparation) {
+      shellPreparation = precacheShell()
+        .finally(() => { shellPreparation = undefined; });
     }
-    event.waitUntil(prefetchInProgress);
+    event.waitUntil(shellPreparation);
   }
 });
 

@@ -7,13 +7,20 @@ function worker({ storageError = false, writeError = false, script } = {}) {
   const entries = new Map();
   const deleted = [];
   const events = {};
+  const storedOrigins = new Map();
   const key = (request) => new URL(typeof request === "string" ? request : request.url,
     "https://reader.test").href;
   const cache = {
-    async match(request) { return entries.get(key(request))?.clone(); },
+    async match(request, options = {}) {
+      const response = entries.get(key(request));
+      if (response?.headers.get("vary")?.toLowerCase().includes("origin") && !options.ignoreVary &&
+        (storedOrigins.get(key(request)) || "") !== (request.headers?.get("origin") || "")) return undefined;
+      return response?.clone();
+    },
     async put(request, response) {
       if (writeError) throw new Error("Quota exceeded");
       entries.set(key(request), response.clone());
+      storedOrigins.set(key(request), request.headers?.get("origin") || "");
     },
   };
   const context = vm.createContext({
@@ -52,8 +59,8 @@ test("cache quota/write failure still returns the successful book response", asy
 });
 
 test("cached books and the reader shell remain available offline", async () => {
-  const { context } = worker();
-  await context.networkFirst(request());
+  const { context, entries } = worker();
+  entries.set(request().url, await context.fetch());
   context.fetch = async () => new Response("<html>reader</html>", { headers: { "content-type": "text/html" } });
   await context.networkFirst({ url: "https://reader.test/Book/Esther", mode: "navigate" });
   context.fetch = async () => { throw new TypeError("Offline"); };
@@ -63,8 +70,8 @@ test("cached books and the reader shell remain available offline", async () => {
 });
 
 test("transient HTTP server errors can use a previously cached book", async () => {
-  const { context } = worker();
-  await context.networkFirst(request());
+  const { context, entries } = worker();
+  entries.set(request().url, await context.fetch());
   context.fetch = async () => new Response("Unavailable", { status: 503 });
   assert.equal((await context.networkFirst(request())).status, 200);
 });
@@ -73,7 +80,7 @@ test("offline plus unavailable cache gives an explicit HTTP 503, not a rejected 
   const { context } = worker({ storageError: true });
   context.fetch = async () => { throw new TypeError("Offline"); };
   assert.equal((await context.networkFirst(request())).status, 503);
-  await context.prefetchBooks(); // No unhandled cache permission rejection.
+  await context.precacheShell(); // No unhandled cache permission rejection.
 });
 
 test("HTML masquerading as a book is not cached", async () => {
@@ -138,11 +145,14 @@ async function dispatch(events, name, data) {
 test("uncontrolled first visit can reopen a reader and all build assets offline without an online reload", async () => {
   const { context, entries, events } = await productionWorker();
   assert.equal(entries.size, 0, "first visit happened before worker control; nothing was intercepted");
-  context.fetch = productionFetch;
+  const fetched = [];
+  context.fetch = (url) => { fetched.push(url); return productionFetch(url); };
   await dispatch(events, "install");
   await dispatch(events, "activate");
   await dispatch(events, "message", "PREFETCH_BOOKS");
-  assert.equal([...entries.keys()].filter((url) => url.includes("/books/")).length, 66);
+  await dispatch(events, "message", "PREPARE_OFFLINE_SHELL");
+  assert.equal([...entries.keys()].filter((url) => url.includes("/books/")).length, 0);
+  assert.equal(fetched.filter((url) => url.includes("/books/")).length, 0, "no unsolicited book downloads, including legacy messages");
   context.fetch = async () => { throw new TypeError("Offline"); };
   const page = await context.handleFetch({ url: "https://reader.test/Book/Esther?chapter=2&verse=3", mode: "navigate" });
   assert.equal(page.status, 200);
@@ -152,7 +162,9 @@ test("uncontrolled first visit can reopen a reader and all build assets offline 
     assert.equal(response.status, 200, asset);
     assert.equal(await response.text(), `asset ${asset}`);
   }
-  assert.equal((await (await context.handleFetch(request())).json()).book, "Esther");
+  const missing = await context.handleFetch(request());
+  assert.equal(missing.status, 503);
+  assert.equal(missing.headers.get("X-Offline-Book-Missing"), "1");
 });
 
 test("first-install storage failures are nonfatal and never block successful online reads", async () => {
@@ -174,6 +186,33 @@ test("interrupted shell preparation keeps the previous offline shell and can ret
   await dispatch(events, "install");
   assert.equal(await entries.get("https://reader.test/index.html").clone().text(), "previous reader");
   context.fetch = productionFetch;
-  await dispatch(events, "message", "PREFETCH_BOOKS");
+  await dispatch(events, "message", "PREPARE_OFFLINE_SHELL");
   assert.equal(await entries.get("https://reader.test/index.html").clone().text(), shellHtml);
+});
+
+test("reading a book online neither saves it nor overwrites existing offline copies", async () => {
+  const { context, entries } = worker();
+  assert.equal((await context.networkFirst(request())).status, 200);
+  assert.equal(entries.size, 0);
+  entries.set(request().url, new Response("existing offline copy"));
+  await context.networkFirst(request());
+  assert.equal(await entries.get(request().url).text(), "existing offline copy");
+});
+
+test("offline module, stylesheet and font requests find precached assets despite Vary Origin", async () => {
+  const { context, events } = await productionWorker();
+  context.fetch = async (url) => {
+    const response = await productionFetch(url);
+    if (assets.includes(url)) response.headers.set("Vary", "Origin");
+    return response;
+  };
+  await dispatch(events, "install");
+  context.fetch = async () => { throw new TypeError("Offline"); };
+  for (const path of assets) {
+    const response = await context.handleFetch(new Request(`https://reader.test${path}`, {
+      mode: "cors", headers: { Origin: "https://reader.test" },
+    }));
+    assert.equal(response.status, 200, path);
+    assert.equal(await response.text(), `asset ${path}`);
+  }
 });

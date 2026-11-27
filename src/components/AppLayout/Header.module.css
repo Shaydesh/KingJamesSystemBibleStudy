@@ -45,6 +45,10 @@
   text-overflow: ellipsis;
 }
 
+.bookAction {
+  flex: 0 0 auto;
+}
+
 .installPrompt {
   margin-left: auto;
   margin-right: var(--space-sm, 10px);

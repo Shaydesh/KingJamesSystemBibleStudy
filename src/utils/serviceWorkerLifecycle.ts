@@ -34,7 +34,7 @@ export function startServiceWorkerLifecycle(development: boolean): () => void {
   };
   const prefetch = () => {
     workers.ready.then((ready) => {
-      if (!disposed && isAppWorker(ready.active)) ready.active?.postMessage("PREFETCH_BOOKS");
+      if (!disposed && isAppWorker(ready.active)) ready.active?.postMessage("PREPARE_OFFLINE_SHELL");
     }).catch(report);
   };
 
