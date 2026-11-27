@@ -1,21 +1,26 @@
-import { RefObject } from "react";
+import { RefObject, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { routes } from "../../routes/routes";
 import styles from "./Sidebar.module.css";
 import { useBook } from "../../context/BookContext";
 import { passageUrl } from "../../utils/Book/passageUrl";
+import { useDrawerKeyboard } from "../../hooks/useDrawerKeyboard";
 
 const Sidebar = ({
   isOpen,
   sidebarRef,
+  openerRef,
   onClose,
 }: {
   isOpen: boolean;
   sidebarRef: RefObject<HTMLDivElement>;
+  openerRef: RefObject<HTMLButtonElement>;
   onClose: () => void;
 }) => {
   const location = useLocation();
   const { book, chapter, verse } = useBook();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const { onKeyDown, onNavigate } = useDrawerKeyboard(isOpen, sidebarRef, contentRef, openerRef, onClose);
 
   const bibleRoutes = routes.filter(route => route.category === "bible");
   const calendarRoutes = routes.filter(route => route.category === "calendar");
@@ -23,19 +28,22 @@ const Sidebar = ({
   const miracleRoutes = routes.filter(route => route.category === "miracles");
 
   return isOpen ? (
-    <div ref={sidebarRef} className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
+    <div ref={sidebarRef} id="navigation-drawer" role="dialog" aria-modal="true"
+      aria-labelledby="navigation-drawer-title" tabIndex={-1} onKeyDown={onKeyDown}
+      className={`${styles.sidebar} ${isOpen ? styles.open : ""}`}>
       <div className={styles.sidebarHeader}>
         <button
+          type="button"
           className={styles.closeButton}
           onClick={onClose}
           aria-label="Close menu"
         >
           ✕
         </button>
-        <h1 className={styles.sidebarTitle}>King James System Bible Study</h1>
+        <h1 id="navigation-drawer-title" className={styles.sidebarTitle}>King James System Bible Study</h1>
       </div>
 
-      <div className={styles.sidebarContent}>
+      <div ref={contentRef} className={styles.sidebarContent}>
         {/* Bible Section */}
         <h2 className={styles.sidebarSubtitle}>King James Bible</h2>
         <ul className={styles.sidebarList}>
@@ -47,7 +55,7 @@ const Sidebar = ({
                   location.pathname.startsWith("/Book/")) ||
                   location.pathname === route.path
                   ? `${styles.active}` : ""}`}
-                onClick={onClose}
+                onClick={onNavigate}
               >
                 {route.path === "/Book/:bookName" ? <route.sidebar /> : route.sidebar().props.children}
               </Link>
@@ -63,7 +71,7 @@ const Sidebar = ({
               <Link
                 to={route.path}
                 className={`${styles.sidebarLink} ${location.pathname === route.path ? `${styles.active}` : ""}`}
-                onClick={onClose}
+                onClick={onNavigate}
               >
                 {route.sidebar().props.children}
               </Link>
@@ -79,7 +87,7 @@ const Sidebar = ({
               <Link
                 to={route.path}
                 className={`${styles.sidebarLink} ${location.pathname === route.path ? `${styles.active}` : ""}`}
-                onClick={onClose}
+                onClick={onNavigate}
               >
                 {route.sidebar().props.children}
               </Link>
@@ -97,7 +105,7 @@ const Sidebar = ({
               <Link
                 to={route.path}
                 className={`${styles.sidebarLink} ${location.pathname === route.path ? `${styles.active}` : ""}`}
-                onClick={onClose}
+                onClick={onNavigate}
               >
                 {route.sidebar().props.children}
               </Link>
@@ -110,7 +118,7 @@ const Sidebar = ({
         <Link
           to="/donate"
           className={`${styles.sidebarLink} ${location.pathname === "/donate" ? styles.active : ""}`}
-          onClick={onClose}
+          onClick={onNavigate}
         >
           Support This Project
         </Link>

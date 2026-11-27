@@ -8,13 +8,15 @@ import Sidebar from "./Sidebar";
 const AppLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
   const handleCloseSidebar = () => setIsSidebarOpen(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (sidebarRef.current && !sidebarRef.current.contains(e.target as Node)) {
+      if (sidebarRef.current && !sidebarRef.current.contains(e.target as Node) &&
+        !menuButtonRef.current?.contains(e.target as Node)) {
         setIsSidebarOpen(false);
       }
     };
@@ -24,18 +26,21 @@ const AppLayout = () => {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isSidebarOpen ? "hidden" : "auto";
+    if (!isSidebarOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = previous;
     };
   }, [isSidebarOpen]);
 
   return (
     <div>
-      <Header onToggleSidebar={toggleSidebar} />
+      <Header onToggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} menuButtonRef={menuButtonRef} />
       <Sidebar
         isOpen={isSidebarOpen}
         sidebarRef={sidebarRef}
+        openerRef={menuButtonRef}
         onClose={handleCloseSidebar}
       />
       <div className={`${styles.content} ${isSidebarOpen ? `${styles.sidebarOpen}` : ""}`}>
