@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import styles from "./InstallPrompt.module.css";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -8,6 +9,8 @@ type BeforeInstallPromptEvent = Event & {
 const InstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isPromptVisible, setIsPromptVisible] = useState(false);
+  const [tooltipDismissed, setTooltipDismissed] = useState(false);
+  const tooltipId = useId();
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -42,20 +45,22 @@ const InstallPrompt = () => {
   if (!isPromptVisible) return null;
 
   return (
-    <div
-      style={{
-        background: "none",
-        border: "none",
-        color: "#fff",
-        fontSize: "1.5em",
-        marginRight: "20px",
-        marginTop: "0px",
-        marginLeft: "auto",
-        cursor: "pointer",
+    <div className={styles.installControl}
+      data-tooltip-dismissed={tooltipDismissed}
+      onMouseEnter={() => setTooltipDismissed(false)}
+      onFocus={() => setTooltipDismissed(false)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setTooltipDismissed(true);
       }}
-      onClick={handleInstallClick}
     >
-      &#8595;
+      <button type="button" className={styles.installButton}
+        aria-label="Install app on your device" aria-describedby={tooltipId}
+        onClick={handleInstallClick}>
+        <span aria-hidden="true">&#8595;</span>
+      </button>
+      <span id={tooltipId} role="tooltip" className={styles.tooltip}>
+        Install app on your device
+      </span>
     </div>
   );
 };
