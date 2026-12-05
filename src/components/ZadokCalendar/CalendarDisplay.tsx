@@ -63,12 +63,17 @@ export function CalendarDisplay({
                   key={`${weekIndex}-${dayIndex}`}
                   className={isSelected ? `${styles.currentDay}` : ''}
                   style={{ visibility: day.day === 0 ? 'hidden' : 'visible' }}
-                  onClick={() => setSelectedDate(day)} // optional: make it clickable
                 >
-                  <span className={styles.dayNumber}>{day.day}</span>
-                  <span className={styles.dayName} title={day.priestFamilyName}>
-                    {day.priestFamilyName.slice(0, 3)}
-                  </span>
+                  {day.day !== 0 && (
+                    <button type="button" className={styles.dayButton} aria-pressed={!!isSelected}
+                      aria-label={`Day ${day.day}, ${day.priestFamilyName}`}
+                      onClick={() => setSelectedDate(day)}>
+                      <span className={styles.dayNumber}>{day.day}</span>
+                      <span className={styles.dayName} title={day.priestFamilyName}>
+                        {day.priestFamilyName.slice(0, 3)}
+                      </span>
+                    </button>
+                  )}
                 </li>
               );
             })

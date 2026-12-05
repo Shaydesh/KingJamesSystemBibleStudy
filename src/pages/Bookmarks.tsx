@@ -9,7 +9,7 @@ import { groupBookmarksByTopic } from "../utils/Bookmarks/groupBookmarksByTopic"
 import { handleBookmarkDelete } from "../utils/Bookmarks/handleBookmarkDelete";
 
 const Bookmarks = () => {
-  const { selectPassage, verse } = useBook();
+  const { selectPassage } = useBook();
 
   const { bookmarks, setBookmarks, loading, setLoading } = useBookmarks();
   const {
@@ -21,6 +21,8 @@ const Bookmarks = () => {
     selectedBookmarkId,
     hasDeleted,
     setHasDeleted,
+    deleteError,
+    setDeleteError,
     openModal,
     closeModal,
     openDeleteModal,
@@ -59,16 +61,17 @@ const Bookmarks = () => {
               selectedBook={selectedBook}
               selectedChapter={selectedChapter}
               selectedVerse={selectedVerse}
-              verseFromContext={verse}
+              deleting={hasDeleted}
+              error={deleteError}
               onClose={closeModal}
-              onNavigate={() => handleNavigate(selectedBook, selectedChapter, verse)}
+              onNavigate={() => handleNavigate(selectedBook, selectedChapter, selectedVerse)}
               onDelete={() =>
                 handleBookmarkDelete(
                   selectedBookmarkId,
                   hasDeleted,
-                  bookmarks,
                   setBookmarks,
                   setHasDeleted,
+                  setDeleteError,
                   openDeleteModal,
                   closeModal
                 )

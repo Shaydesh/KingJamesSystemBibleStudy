@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const mark2_27: Verse = {
   verse: "27",
   text: "And he said unto them, The sabbath was made for man, and not man for the sabbath:",
-  k: 24442,
+  k: 24287,
   v: [
     ["And", ["G2532"]],
     ["he said", ["G3004"]],
@@ -24,7 +24,7 @@ const mark2_27: Verse = {
 const mark2_28: Verse = {
   verse: "28",
   text: "Therefore the Son of man is Lord also of the sabbath.",
-  k: 24443,
+  k: 24288,
   v: [
     ["Therefore", ["G5620"]],
     ["the Son", ["G5207"]],

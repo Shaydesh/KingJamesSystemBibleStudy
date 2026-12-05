@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const corinthians5_7: Verse = {
   verse: "7",
   text: "Purge out therefore the old leaven, that ye may be a new lump, as ye are unleavened. For even Christ our passover is sacrificed for us:",
-  k: 28476,
+  k: 28461,
   v: [
     ["Purge out", ["G1571"]],
     ["therefore", ["G3767"]],
@@ -32,7 +32,7 @@ const corinthians5_7: Verse = {
 const corinthians5_8: Verse = {
   verse: "8",
   text: "Therefore let us keep the feast, not with old leaven, neither with the leaven of malice and wickedness; but with the unleavened bread of sincerity and truth.",
-  k: 28477,
+  k: 28462,
   v: [
     ["Therefore", ["G5620"]],
     ["let us keep the feast,", ["G1858"]],

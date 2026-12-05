@@ -8,7 +8,6 @@ import StrongsDefinitionModal from "../components/Book/StrongsDefinitionModal";
 import VerseDisplay from "../components/Book/VerseDisplay";
 import BookOfflineAction from "../components/Book/BookOfflineAction";
 import { useBook } from "../context/BookContext";
-import StrongsDict from "../data/strongsDictionary";
 import { useBibleData } from "../hooks/useBibleData";
 import { useBookmarkTopics } from "../hooks/useBookmarkTopics";
 import { useScrollToVerse } from "../hooks/useScrollToVerse";
@@ -38,6 +37,7 @@ const Book = () => {
   const [strongsModalOpen, setStrongsModalOpen] = useState(false); // Add state for Strongs modal
   const [strongsData, setStrongsData] = useState<StrongsData[]>([]); // Add state for Strongs data
   const [currentStrongsIndex, setCurrentStrongsIndex] = useState<number>(0);
+  const [strongsError, setStrongsError] = useState<string | null>(null);
 
   const closeModal = useCallback(() => {
     setModalOpen(false);
@@ -109,7 +109,7 @@ const Book = () => {
             setStrongsModalOpen={setStrongsModalOpen}
             setCurrentStrongsIndex={setCurrentStrongsIndex}
             setSelectedVerse={setSelectedVerse}
-            StrongsDict={StrongsDict}
+            setStrongsError={setStrongsError}
           />
 
           <ConfirmBookmarkSavedModal
@@ -156,7 +156,7 @@ const Book = () => {
             currentStrongsIndex={currentStrongsIndex}
             selectedVerse={selectedVerse}
             openBookmarkModal={openBookmarkModal}
-            StrongsDict={StrongsDict}
+            loadError={strongsError}
           />
 
         </div>

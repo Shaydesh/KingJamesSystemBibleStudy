@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import StrongsDefinitionModal from '../Book/StrongsDefinitionModal';
 import { useBook } from '../../context/BookContext';
-import StrongsDict from '../../data/strongsDictionary';
+import { lookupStrongsWord } from '../../data/strongsDictionary';
 import { StrongsData, Verse } from '../../types/BibleBook';
 import styles from './ScriptureVerse.module.css';
 
@@ -23,21 +23,19 @@ export const ScriptureVerse: React.FC<ScriptureVerseProps> = ({
   const [strongsModalOpen, setStrongsModalOpen] = useState(false);
   const [strongsData, setStrongsData] = useState<StrongsData[]>([]);
   const [currentStrongsIndex, setCurrentStrongsIndex] = useState(0);
+  const [strongsError, setStrongsError] = useState<string | null>(null);
 
   const handleReferenceClick = () => {
     selectPassage(book, chapter - 1, Number(verse.verse));
   };
 
-  const handleWordClick = (strongsRefs: string[]) => {
-    const strongsEntries = strongsRefs
-      .map((ref) => StrongsDict.dictionary.find((entry) => entry.k === ref))
-      .filter((entry): entry is StrongsData => !!entry);
-
-    if (strongsEntries.length > 0) {
-      setStrongsData(strongsEntries);
-      setCurrentStrongsIndex(0);
-      setStrongsModalOpen(true);
-    }
+  const handleWordClick = async (strongsRefs: string[]) => {
+    const { entries, error } = await lookupStrongsWord(strongsRefs);
+    if (entries.length === 0 && !error) return; // A word without Strong's numbers.
+    setStrongsError(error);
+    setStrongsData(entries);
+    setCurrentStrongsIndex(0);
+    setStrongsModalOpen(true);
   };
 
   const openBookmarkModal = () => {
@@ -56,12 +54,13 @@ export const ScriptureVerse: React.FC<ScriptureVerseProps> = ({
 
               return (
                 <React.Fragment key={phraseIndex}>
-                  <span
+                  <button
+                    type="button"
                     className={styles.clickableWord}
                     onClick={() => handleWordClick(strongsRefs)}
                   >
                     {phrase}
-                  </span>
+                  </button>
                   {phraseIndex < verse.v.length - 1 ? ' ' : ''}
                 </React.Fragment>
               );
@@ -77,6 +76,7 @@ export const ScriptureVerse: React.FC<ScriptureVerseProps> = ({
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault(); // Space would otherwise scroll the page.
               handleReferenceClick();
             }
           }}
@@ -94,7 +94,7 @@ export const ScriptureVerse: React.FC<ScriptureVerseProps> = ({
         currentStrongsIndex={currentStrongsIndex}
         selectedVerse={verse}
         openBookmarkModal={openBookmarkModal}
-        StrongsDict={StrongsDict}
+        loadError={strongsError}
       />
     </div>
   );

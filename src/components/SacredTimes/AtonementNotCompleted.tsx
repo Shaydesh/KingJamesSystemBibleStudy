@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const hebrews10_1: Verse = {
   verse: "1",
   text: "For the law having a shadow of good things to come, and not the very image of the things, can never with those sacrifices which they offered year by year continually make the comers thereunto perfect.",
-  k: 30145,
+  k: 30134,
   v: [
     ["For", ["G1063"]],
     ["the law", ["G3551"]],
@@ -35,7 +35,7 @@ const hebrews10_1: Verse = {
 const hebrews10_2: Verse = {
   verse: "2",
   text: "For then would they not have ceased to be offered? because that the worshippers once purged should have had no more conscience of sins.",
-  k: 30146,
+  k: 30135,
   v: [
     ["For then", ["G1893"]],
     ["would they not", ["G3756"]],
@@ -56,7 +56,7 @@ const hebrews10_2: Verse = {
 const hebrews10_3: Verse = {
   verse: "3",
   text: "But in those sacrifices there is a remembrance again made of sins every year.",
-  k: 30147,
+  k: 30136,
   v: [
     ["But", ["G235"]],
     ["in", ["G1722"]],

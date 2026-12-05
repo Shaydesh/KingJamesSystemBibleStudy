@@ -1,0 +1,55 @@
+{
+  "_about": [
+    "Places whose map location should NOT be OpenBible's top-rated site.",
+    "Used by scripts/build-strongs-places.mjs (npm run places). Keys are OpenBible ancient place ids (see ancient.json).",
+    "Form 1 - pick another candidate OpenBible already lists for the place:",
+    "  \"<placeId>\": { \"place\": \"Mount Horeb\", \"modern\": \"<modern id>\", \"site\": \"<that candidate's name>\", \"preferred\": \"arabia\", \"reason\": \"...\" }",
+    "  The build fails if the candidate id is not listed for the place or its name does not match \"site\".",
+    "Form 2 - a location OpenBible does not list (shown as a point):",
+    "  \"<placeId>\": { \"place\": \"Elim\", \"lonlat\": [36.0, 28.0], \"site\": \"<modern name>\", \"source\": \"<who proposes it>\", \"preferred\": \"arabia\", \"reason\": \"...\" }"
+  ],
+  "overrides": {
+    "a9bb03e": {
+      "place": "Mount Horeb",
+      "modern": "m4d1277",
+      "site": "Jabal al Lawz",
+      "preferred": "arabia",
+      "reason": "Arabian location for Mount Horeb (Galatians 4:25, 'mount Sinai in Arabia'); preferred over Jebel Musa in the Sinai Peninsula."
+    },
+    "abfba2a": {
+      "place": "Mount Sinai",
+      "modern": "m4d1277",
+      "site": "Jabal al Lawz",
+      "preferred": "arabia",
+      "reason": "Arabian location for Mount Sinai; preferred over Jebel Musa in the Sinai Peninsula."
+    },
+    "ae50cf1": {
+      "place": "Wilderness of Sinai",
+      "modern": "m4d1277",
+      "site": "Jabal al Lawz",
+      "preferred": "arabia",
+      "reason": "Follows the Arabian location of Mount Sinai."
+    },
+    "af693b8": {
+      "place": "Mount Paran",
+      "modern": "m4d1277",
+      "site": "Jabal al Lawz",
+      "preferred": "arabia",
+      "reason": "OpenBible identifies Mount Paran with Mount Sinai; follows its Arabian location."
+    },
+    "a3d18b2": {
+      "place": "Red Sea 1",
+      "modern": "ma80c62",
+      "site": "Gulf of Aqaba",
+      "preferred": "arabia",
+      "reason": "The Red Sea crossing: Gulf of Aqaba (route to Arabia) preferred over the Gulf of Suez."
+    },
+    "a2e73ba": {
+      "place": "Rithmah",
+      "modern": "m977e59",
+      "site": "Wadi er Retame",
+      "preferred": "arabia",
+      "reason": "Arabian candidate for this wilderness campsite."
+    }
+  }
+}

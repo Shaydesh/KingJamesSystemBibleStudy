@@ -35,7 +35,21 @@
 .bibleChapterHeader {
     text-align: center;
     margin: 0 10px;
+}
+
+/* A heading-sized button (same reset as the reader's chapter picker). */
+.todayButton {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
     cursor: pointer;
+}
+
+.todayButton:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 4px;
 }
 
 .nextChapterButton {

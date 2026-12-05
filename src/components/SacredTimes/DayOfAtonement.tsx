@@ -139,7 +139,7 @@ const leviticus23_32: Verse = {
 const leviticus16_29: Verse = {
   verse: "29",
   text: "And this shall be a statute for ever unto you: that in the seventh month, on the tenth day of the month, ye shall afflict your souls, and do no work at all, whether it be one of your own country, or a stranger that sojourneth among you:",
-  k: 3169,
+  k: 3230,
   v: [
     ["And this shall be", ["H1961"]],
     ["a statute", ["H2708"]],
@@ -164,7 +164,7 @@ const leviticus16_29: Verse = {
 const leviticus16_30: Verse = {
   verse: "30",
   text: "For on that day shall the priest make an atonement for you, to cleanse you, that ye may be clean from all your sins before the LORD.",
-  k: 3170,
+  k: 3231,
   v: [
     ["For", ["H3588"]],
     ["on that", ["H2088"]],
@@ -183,7 +183,7 @@ const leviticus16_30: Verse = {
 const leviticus16_31: Verse = {
   verse: "31",
   text: "It shall be a sabbath of rest unto you, and ye shall afflict your souls, by a statute for ever.",
-  k: 3171,
+  k: 3232,
   v: [
     ["It shall be a sabbath", ["H7676"]],
     ["of rest", ["H7677"]],
@@ -197,7 +197,7 @@ const leviticus16_31: Verse = {
 const leviticus16_32: Verse = {
   verse: "32",
   text: "And the priest, whom he shall anoint, and whom he shall consecrate to minister in the priest's office in his father's stead, shall make the atonement, and shall put on the linen clothes, even the holy garments:",
-  k: 3172,
+  k: 3233,
   v: [
     ["And the priest,", ["H3548"]],
     ["whom", ["H834"]],
@@ -218,7 +218,7 @@ const leviticus16_32: Verse = {
 const leviticus16_33: Verse = {
   verse: "33",
   text: "And he shall make an atonement for the holy sanctuary, and he shall make an atonement for the tabernacle of the congregation, and for the altar, and he shall make an atonement for the priests, and for all the people of the congregation.",
-  k: 3173,
+  k: 3234,
   v: [
     ["And he shall make an atonement", ["H3722"]],
     ["for the holy", ["H6944"]],
@@ -240,7 +240,7 @@ const leviticus16_33: Verse = {
 const leviticus16_34: Verse = {
   verse: "34",
   text: "And this shall be an everlasting statute unto you, to make an atonement for the children of Israel for all their sins once a year. And he did as the LORD commanded Moses.",
-  k: 3174,
+  k: 3235,
   v: [
     ["And this", ["H2063"]],
     ["shall be", ["H1961"]],

@@ -25,8 +25,10 @@ export function CalendarNavigation({
         Prev
       </button>
 
-      <h2 className={styles.bibleChapterHeader} onClick={onToday}>
-        Today
+      <h2 className={styles.bibleChapterHeader}>
+        <button type="button" className={styles.todayButton} onClick={onToday}>
+          Today
+        </button>
       </h2>
 
       <button className={styles.nextChapterButton}

@@ -1,5 +1,6 @@
 import React from "react";
-import { BibleBook, StrongsData, StrongsDictionary, Verse } from "../../types/BibleBook";
+import { lookupStrongsWord } from "../../data/strongsDictionary";
+import { BibleBook, StrongsData, Verse } from "../../types/BibleBook";
 import styles from "../Book/VerseDisplay.module.css";
 
 interface VerseDisplayProps {
@@ -11,7 +12,7 @@ interface VerseDisplayProps {
   setStrongsModalOpen: React.Dispatch<React.SetStateAction<boolean>>,
   setCurrentStrongsIndex: React.Dispatch<React.SetStateAction<number>>,
   setSelectedVerse: React.Dispatch<React.SetStateAction<Verse | null>>,
-  StrongsDict: StrongsDictionary
+  setStrongsError: React.Dispatch<React.SetStateAction<string | null>>,
 }
 
 const VerseDisplay: React.FC<VerseDisplayProps> = ({
@@ -23,20 +24,17 @@ const VerseDisplay: React.FC<VerseDisplayProps> = ({
   setStrongsModalOpen,
   setCurrentStrongsIndex,
   setSelectedVerse,
-  StrongsDict
+  setStrongsError,
 }) => {
 
-  const handleWordClick = (strongsRefs: string[], verse: Verse) => {
-    const strongsEntries = strongsRefs
-      .map((ref) => StrongsDict.dictionary.find((entry) => entry.k === ref))
-      .filter((entry): entry is StrongsData => !!entry);
-
-    if (strongsEntries.length > 0) {
-      setSelectedVerse(verse);
-      setStrongsData(strongsEntries);
-      setCurrentStrongsIndex(0);
-      setStrongsModalOpen(true);
-    }
+  const handleWordClick = async (strongsRefs: string[], verse: Verse) => {
+    const { entries, error } = await lookupStrongsWord(strongsRefs);
+    if (entries.length === 0 && !error) return; // A word without Strong's numbers.
+    setStrongsError(error);
+    setSelectedVerse(verse);
+    setStrongsData(entries);
+    setCurrentStrongsIndex(0);
+    setStrongsModalOpen(true);
   };
 
   if (!bibleData || !bibleData.chapters || !bibleData.chapters[currentChapter]) {

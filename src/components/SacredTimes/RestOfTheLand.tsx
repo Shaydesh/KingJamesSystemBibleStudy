@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const exodus23_10: Verse = {
   verse: "10",
   text: "And six years thou shalt sow thy land, and shalt gather in the fruits thereof:",
-  k: 2133,
+  k: 2154,
   v: [
     ["And six", ["H8337"]],
     ["years", ["H8141"]],
@@ -20,7 +20,7 @@ const exodus23_10: Verse = {
 const exodus23_11: Verse = {
   verse: "11",
   text: "But the seventh year thou shalt let it rest and lie still; that the poor of thy people may eat: and what they leave the beasts of the field shall eat. In like manner thou shalt deal with thy vineyard, and with thy oliveyard.",
-  k: 2134,
+  k: 2155,
   v: [
     ["But the seventh", ["H7637"]],
     ["year thou shalt let it rest", ["H8058"]],
@@ -43,7 +43,7 @@ const exodus23_11: Verse = {
 const deuteronomy15_1: Verse = {
   verse: "1",
   text: "At the end of every seven years thou shalt make a release.",
-  k: 5358,
+  k: 5320,
   v: [
     ["At the end", ["H7093"]],
     ["of every seven", ["H7651"]],
@@ -56,7 +56,7 @@ const deuteronomy15_1: Verse = {
 const deuteronomy15_2: Verse = {
   verse: "2",
   text: "And this is the manner of the release: Every creditor that lendeth ought unto his neighbour shall release it; he shall not exact it of his neighbour, or of his brother; because it is called the LORD's release.",
-  k: 5359,
+  k: 5321,
   v: [
     ["And this", ["H2088"]],
     ["is the manner", ["H1697"]],
@@ -80,7 +80,7 @@ const deuteronomy15_2: Verse = {
 const deuteronomy15_3: Verse = {
   verse: "3",
   text: "Of a foreigner thou mayest exact it again: but that which is thine with thy brother thine hand shall release;",
-  k: 5360,
+  k: 5322,
   v: [
     ["Of a foreigner", ["H5237"]],
     ["thou mayest exact it again:", ["H5065"]],

@@ -42,6 +42,10 @@ const { handleNextChapter } = require("../src/utils/Book/handleNextChapter.ts");
 const { handlePreviousChapter } = require("../src/utils/Book/handlePreviousChapter.ts");
 const { handleChapterChange } = require("../src/utils/Book/handleChapterChange.ts");
 const { MemoryRouter } = require("react-router-dom");
+// Etymology lookups use the small fixture below instead of the full dictionary.
+const dictionaryPath = require.resolve("../src/data/strongsDictionary.ts");
+require.cache[dictionaryPath] = { id: dictionaryPath, filename: dictionaryPath, loaded: true,
+  exports: { findStrongsEntries: async (refs) => entries.filter((entry) => refs.includes(entry.k)) } };
 const StrongsDefinitionModal = require("../src/components/Book/StrongsDefinitionModal.tsx").default;
 const ChapterNavigationModal = require("../src/components/Book/ChapterNavigationModal.tsx").default;
 const ChapterNavigator = require("../src/components/Book/ChapterNavigator.tsx").default;
@@ -370,7 +374,6 @@ function DefinitionHarness() {
       strongsData: data, setStrongsData: setData,
       currentStrongsIndex: index, setCurrentStrongsIndex: setIndex,
       selectedVerse: null, openBookmarkModal: () => {},
-      StrongsDict: { dictionary: entries },
     }));
 }
 

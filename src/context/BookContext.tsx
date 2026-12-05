@@ -21,14 +21,10 @@ interface BookContextType {
     passageError: string | null;
     isPassagePending: boolean;
     selectPassage: (book: string, chapter?: number, verse?: number) => void;
-    locationName: string;
-    locationCoords: [number, number];
     setBookTheme: (newBook: string) => void;
     setSelectedChapter: (chapter: number | ((prev: number) => number)) => void;
     setVerseContext: (verse: number | ((prev: number) => number)) => void;
     setTopicContext: (topics: string[]) => void;
-    setLocationName: (name: string | ((prev: string) => string)) => void;
-    setLocationCoords: (coords: [number, number] | ((prev: [number, number]) => [number, number])) => void;
 }
 
 // 2️⃣ Create the context with default value `undefined`
@@ -79,9 +75,6 @@ export const BookProvider: React.FC<BookProviderProps> = ({ children }) => {
 
     const { book, chapter, verse, passageError } = selection.passage;
     const [topics, setTopics] = useState<string[]>([]);
-    const [locationName, setLocationName] = useState<string>('Jerusalem');
-    const [locationCoords, setLocationCoords] = useState<[number, number]>([35.2137, 31.7683]);
-
 
     const updatePassage = useCallback((update: (previous: Passage) => Passage, request = false, open = false) => {
         setSelection((previous) => ({
@@ -128,14 +121,10 @@ export const BookProvider: React.FC<BookProviderProps> = ({ children }) => {
                 passageError,
                 isPassagePending: selection.pending,
                 selectPassage,
-                locationName,
-                locationCoords,
                 setBookTheme,
                 setSelectedChapter,
                 setVerseContext,
                 setTopicContext,
-                setLocationName,
-                setLocationCoords,
             }}
         >
             {children}

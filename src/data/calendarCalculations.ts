@@ -15,6 +15,13 @@ export const EPOCH_YEAR_OFFSET = 5880;
 // Months in Zadok calendar follow a pattern of 30, 30, 31 days for each season
 export const MONTH_DAYS = [30, 30, 31, 30, 30, 31, 30, 30, 31, 30, 30, 31];
 
+// The 7-year Sabbath cycle. Year 6 ends with the 7-day intercalation (days 32-38
+// of month 12), so the Sabbath Year begins on the same weekday as every other year.
+const SABBATH_YEAR_LENGTHS = [364, 364, 364, 364, 364, 371, 364];
+const SABBATH_CYCLE_DAYS = SABBATH_YEAR_LENGTHS.reduce((sum, days) => sum + days, 0); // 2555
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 // Names of the 24 priest families from 1 Chronicles 24
 export const PRIEST_FAMILIES = [
   "Jehoiarib",
@@ -36,7 +43,7 @@ export const PRIEST_FAMILIES = [
   "Hezir",
   "Aphses",
   "Pethahiah",
-  "Jehezkel",
+  "Jehezekel",
   "Jachin",
   "Gamul",
   "Delaiah",
@@ -55,14 +62,12 @@ export const SEASONS = [
 // Note: Using March 20 to align Day 5, Month 11, Year 5887 with January 20, 2026
 export const ZADOK_CALENDAR_START = new Date(2019, 2, 20);
 
-// Calculate days since the start of the Zadok calendar
+// Calendar days since the start of the Zadok calendar. Count dates, not elapsed
+// time: across a daylight-saving change a local day lasts 23 or 25 hours, which
+// made dates in the UK, Europe and Israel come out a day early.
 export function daysSinceStart(date: Date): number {
-  const start = new Date(ZADOK_CALENDAR_START);
-  start.setHours(0, 0, 0, 0);
-  const target = new Date(date);
-  target.setHours(0, 0, 0, 0);
-  const timeDiff = target.getTime() - start.getTime();
-  return Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+  const calendarDay = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((calendarDay(date) - calendarDay(ZADOK_CALENDAR_START)) / MS_PER_DAY);
 }
 
 // Get the current Zadok year
@@ -73,18 +78,13 @@ export function getCurrentZadokYear(): number {
 }
 
 function getSabbathCycleYear(totalDays: number): number {
-  // Length of each year in the 7-year Sabbath cycle
-  const sabbathYearLengths = [364, 364, 364, 364, 364, 371, 364]; // Year 6 has extra 7-day week
+  let dayInCycle = totalDays % SABBATH_CYCLE_DAYS;
 
-  const totalCycleDays = sabbathYearLengths.reduce((sum, days) => sum + days, 0); // 2555
-
-  let dayInCycle = totalDays % totalCycleDays;
-
-  for (let i = 0; i < sabbathYearLengths.length; i++) {
-    if (dayInCycle < sabbathYearLengths[i]) {
+  for (let i = 0; i < SABBATH_YEAR_LENGTHS.length; i++) {
+    if (dayInCycle < SABBATH_YEAR_LENGTHS[i]) {
       return i + 1; // Return 1-based year number
     }
-    dayInCycle -= sabbathYearLengths[i];
+    dayInCycle -= SABBATH_YEAR_LENGTHS[i];
   }
 
   // Fallback (should never happen)
@@ -144,28 +144,23 @@ export function gregorianToZadok(gregDate: Date): {
 
   // --- Handling the Pause Week and Year Calculation with Epoch Offset ---
 
-  const totalDays = daysSinceStart(gregDate);
-
-  const sabbathYear = getSabbathCycleYear(totalDays);
+  const sabbathYear = getSabbathCycleYear(days);
 
   // Use sabbath cycle approach for accurate year calculation
-  const sabbathYearLengths = [364, 364, 364, 364, 364, 371, 364];
-  const sabbathCycleTotalDays = sabbathYearLengths.reduce((sum, d) => sum + d, 0);
-
-  const fullCycles = Math.floor(days / sabbathCycleTotalDays);
-  const dayInCurrentCycle = days % sabbathCycleTotalDays;
+  const fullCycles = Math.floor(days / SABBATH_CYCLE_DAYS);
+  const dayInCurrentCycle = days % SABBATH_CYCLE_DAYS;
 
   let sabbathYearInCycle = 0;
   let daysIntoYear = dayInCurrentCycle;
   let accumulated = 0;
 
-  for (let i = 0; i < sabbathYearLengths.length; i++) {
-    if (dayInCurrentCycle < accumulated + sabbathYearLengths[i]) {
+  for (let i = 0; i < SABBATH_YEAR_LENGTHS.length; i++) {
+    if (dayInCurrentCycle < accumulated + SABBATH_YEAR_LENGTHS[i]) {
       sabbathYearInCycle = i;
       daysIntoYear = dayInCurrentCycle - accumulated;
       break;
     }
-    accumulated += sabbathYearLengths[i];
+    accumulated += SABBATH_YEAR_LENGTHS[i];
   }
 
   // Calculate actual year with epoch offset (Year 5881 = March 20, 2019)
@@ -229,66 +224,40 @@ export function gregorianToZadok(gregDate: Date): {
   };
 }
 
-function calculatePriestFamilyIndex(days: number): number {
-  // Step 1: Estimate Zadok year
-  const estimatedYear = Math.floor(days / DAYS_IN_ZADOK_YEAR) + 1;
+// Days of priestly service since the start. A course pauses during each 7-day
+// intercalation and continues after it: those days hold the last day served, so
+// every year still begins on a Wednesday as the serving course's 4th day.
+// The intercalation days come from SABBATH_YEAR_LENGTHS, the same table that
+// places them in the dates, so the pause always matches the calendar.
+function serviceDaysSinceStart(days: number): number {
+  const fullCycles = Math.floor(days / SABBATH_CYCLE_DAYS);
+  let dayInCycle = days % SABBATH_CYCLE_DAYS;
+  let pausedDays = fullCycles * (SABBATH_CYCLE_DAYS - SABBATH_YEAR_LENGTHS.length * DAYS_IN_ZADOK_YEAR);
 
-  // Step 2: Count how many pause weeks have occurred before this day
-  const completedYears = estimatedYear - 1;
-  const pausesPassed = Math.floor(completedYears / 6);
-  const extraDaysPassed = pausesPassed * EXTRA_DAYS_AT_CYCLE_END;
-
-  // Step 3: Adjust effective day count for rotations (remove pause weeks)
-  const effectiveDays = days - extraDaysPassed;
-
-  // Step 4: Determine if the current day is within a pause week
-  const dayOfYear = effectiveDays % DAYS_IN_ZADOK_YEAR;
-  const isPauseWeek = ((estimatedYear + 1) % 7 === 0) && (dayOfYear >= DAYS_IN_ZADOK_YEAR);
-
-  if (isPauseWeek) {
-    // If in pause week, reuse the priest from the last valid rotation day
-    const daysIntoPause = dayOfYear - DAYS_IN_ZADOK_YEAR + 1;
-    const adjustedDays = days - daysIntoPause;
-    return calculatePriestFamilyIndex(adjustedDays);
+  for (const yearLength of SABBATH_YEAR_LENGTHS) {
+    if (dayInCycle < yearLength) {
+      // Intercalation days follow the year's 364 regular days.
+      pausedDays += Math.max(0, dayInCycle - DAYS_IN_ZADOK_YEAR + 1);
+      break;
+    }
+    dayInCycle -= yearLength;
+    pausedDays += yearLength - DAYS_IN_ZADOK_YEAR;
   }
+  return days - pausedDays;
+}
 
-  // Step 5: Calculate total weeks since start, adjusted for pauses
-  // Use ROTATION_DAY_OFFSET so priest changes align with Sunday (Day 1)
-  const adjustedDays = effectiveDays + ROTATION_DAY_OFFSET;
-  const rotationIndex = Math.floor(adjustedDays / DAYS_IN_PRIEST_ROTATION);
-  const priestIndex = (STARTING_PRIEST_FAMILY_INDEX + rotationIndex) % TOTAL_PRIEST_FAMILIES;
+// Offset so each course's Day 1 is a Sunday (the start date was Gamul's 4th day).
+function rotationPosition(days: number): number {
+  return serviceDaysSinceStart(days) + ROTATION_DAY_OFFSET;
+}
 
-  return priestIndex;
+function calculatePriestFamilyIndex(days: number): number {
+  const rotationIndex = Math.floor(rotationPosition(days) / DAYS_IN_PRIEST_ROTATION);
+  return (STARTING_PRIEST_FAMILY_INDEX + rotationIndex) % TOTAL_PRIEST_FAMILIES;
 }
 
 function calculateDayInRotation(days: number): number {
-  // Step 1: Estimate Zadok year
-  const estimatedYear = Math.floor(days / DAYS_IN_ZADOK_YEAR) + 1;
-
-  // Step 2: Count how many pause weeks have occurred before this day
-  const completedYears = estimatedYear - 1;
-  const pausesPassed = Math.floor(completedYears / 6); // every 7th year has a pause after year 6
-  const extraDaysPassed = pausesPassed * EXTRA_DAYS_AT_CYCLE_END;
-
-  // Step 3: Adjust effective days (subtracting pause weeks)
-  const effectiveDays = days - extraDaysPassed;
-
-  // Step 4: Check if this day falls within a current pause week
-  const dayOfYear = effectiveDays % DAYS_IN_ZADOK_YEAR;
-  const isPauseWeek = ((estimatedYear + 1) % 7 === 0) && (dayOfYear >= DAYS_IN_ZADOK_YEAR);
-
-  if (isPauseWeek) {
-    // Freeze rotation — repeat last valid day's rotation
-    const daysIntoPause = dayOfYear - DAYS_IN_ZADOK_YEAR + 1;
-    const adjustedDays = days - daysIntoPause;
-    return calculateDayInRotation(adjustedDays);
-  }
-
-  // Step 5: Compute rotation day (1–7) with Sunday = Day 1
-  const adjustedRotationStart = effectiveDays + ROTATION_DAY_OFFSET;
-  const dayInRotation = (adjustedRotationStart % DAYS_IN_PRIEST_ROTATION) + 1;
-
-  return dayInRotation;
+  return (rotationPosition(days) % DAYS_IN_PRIEST_ROTATION) + 1;
 }
 
 // Convert Zadok date back to Gregorian date
@@ -297,19 +266,16 @@ export function zadokToGregorian(
   month: number,
   day: number,
 ): Date {
-  const sabbathYearLengths = [364, 364, 364, 364, 364, 371, 364];
-  const totalCycleDays = sabbathYearLengths.reduce((sum, d) => sum + d, 0);
-
   // Adjust for epoch offset (year 5881 = first year after March 20, 2019)
   const adjustedYear = year - EPOCH_YEAR_OFFSET;
 
   const fullCycles = Math.floor((adjustedYear - 1) / 7);
   const yearInCycle = (adjustedYear - 1) % 7;
 
-  let totalDays = fullCycles * totalCycleDays;
+  let totalDays = fullCycles * SABBATH_CYCLE_DAYS;
 
   for (let i = 0; i < yearInCycle; i++) {
-    totalDays += sabbathYearLengths[i];
+    totalDays += SABBATH_YEAR_LENGTHS[i];
   }
 
   for (let m = 0; m < month - 1; m++) {

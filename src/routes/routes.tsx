@@ -5,9 +5,6 @@ import Book from "../pages/Book";
 import Bookmarks from "../pages/Bookmarks";
 import SavedBooks from "../pages/SavedBooks";
 import Map from '../pages/Map';
-import MiraclesOfJesus from "../pages/MiraclesOfJesus";
-import MiraclesOfTheHolySpirit from "../pages/MiraclesOfTheHolySpirit";
-import OldTestamentMiracles from "../pages/OldTestamentMiracles";
 import TableOfContents from "../pages/TableOfContents";
 import SacredTimes from '../pages/SacredTimes';
 import ZadokCalendar from '../pages/ZadokCalendar';
@@ -57,29 +54,14 @@ export const routes = [
     category: "calendar", // ⬅️ Key change here
   },
   {
-    path: "/OldTestamentMiracles",
-    sidebar: () => <div>Old Testament Miracles</div>,
-    main: () => <OldTestamentMiracles />,
-    category: "miracles", // ⬅️ Key change here
-  },
-  {
-    path: "/MiraclesOfJesus",
-    sidebar: () => <div>Miracles Of Jesus</div>,
-    main: () => <MiraclesOfJesus />,
-    category: "miracles", // ⬅️ Key change here
-  },
-  {
-    path: "/MiraclesOfTheHolySpirit",
-    sidebar: () => <div>Miracles Of The Holy Spirit</div>,
-    main: () => <MiraclesOfTheHolySpirit />,
-    category: "miracles", // ⬅️ Key change here
-  },
-
-  {
     path: "/Map",
     sidebar: () => <div>Middle East Map</div>,
     main: () => <Map />,
     category: "map", // ⬅️ Key change here
   },
 ];
+
+// The Miracles section was removed (December 2026). Its old links, bookmarked or shared,
+// open the Table of Contents instead of an empty page.
+export const retiredPaths = ["/OldTestamentMiracles", "/MiraclesOfJesus", "/MiraclesOfTheHolySpirit"];
 

@@ -171,3 +171,28 @@
     cursor: pointer;
     /* Pointer cursor */
 }
+/* The × is a real button for keyboard users; keep it looking like a plain glyph
+   rather than the padded buttons styled by `.modalContent button` above. */
+.modalContent .close {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    color: #aaa;
+    font-family: inherit;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.modalContent .close:hover,
+.modalContent .close:focus-visible {
+    color: black;
+    transform: none;
+}
+
+.modalContent .close:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 2px;
+}

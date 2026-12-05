@@ -39,9 +39,36 @@ Preferred communication style: Simple, everyday language.
 - **Features**: Input validation and sanitization for all bookmark data (book name, chapter, verse, topic, verse ID) with length limits and HTML injection prevention
 - **Data model**: Bookmarks contain book, chapter, verse, topic, and verseId fields
 
-### Data Visualization
-- **D3.js v7** and **TopoJSON**: Used for map visualizations (likely biblical geography/historical maps)
-- **GeoJSON types** included as a dependency
+### Bible places and the map
+- **What the reader sees**: tapping a place word (e.g. "Horeb" in Exodus 3:1) shows "Map: Show Horeb on the map" in the Strong's definition dialog. The link opens `/Map?place=<id>&name=<as read>&from=<page>`. The address carries everything, so map links can be shared and reloaded.
+  - The map draws a town or mountain as a dot, a river as a line, and a region, sea or island as a shaded shape. Uncertain regions are shaded in confidence bands, darker where the region most likely was.
+  - Above the map: the place's kind, its modern site, how sure scholars are, and a Back link to the verse.
+- **Links follow the verse**: a word links to the place it names in the tapped verse, using each verse's unique number `k`.
+  - "Dan" the son of Jacob gets no link, while the city of Dan does.
+  - H5488 is the Red Sea in Exodus 13:18 but the reeds ("flags") in Exodus 2:3.
+  - An entry reached through an etymology link lists every place it is the proper name of.
+  - The Sacred Times verse objects must carry the same `k` as `public/books/*.json`; a test checks this.
+- **Data** (built by `npm run places`, never edited by hand):
+  - `src/data/Strong_Dict.json`:
+    - Each place-name entry has a `places` field (place id, name as the KJV writes it, modern site, coordinates, and the verses it applies to).
+    - The top-level `locations` table stores each place's location and shape once.
+    - `meta.places` records the source and license.
+  - `src/data/map/countries.json`: the regional base map (Natural Earth 50m, cut to the countries around the places) plus a faint layer of lakes and rivers.
+  - Both load on demand as their own `assets/` files, which the service worker saves, so the map also works offline.
+- **Source**: OpenBible.info Bible Geocoding Data (`ancient.json` in the project root, git-ignored at 25 MB), pinned to commit 7eb18a5.
+  - Each place uses OpenBible's highest-rated modern site.
+  - Exceptions are listed in `scripts/places/location-overrides.json`. By the owner's preference, Mount Horeb, Mount Sinai, the Wilderness of Sinai and Mount Paran use Jabal al-Lawz (Arabia), the Red Sea crossing uses the Gulf of Aqaba, and Rithmah uses Wadi er Retame.
+  - OpenBible lists no Arabian sites for the other Exodus stops. Add one with the file's second form (`lonlat`, `site`, `source`), then run `npm run places`.
+- **Rebuilding**: `npm run places` downloads any missing OpenBible shape files and world-atlas `countries-50m.json` into `.cache/places-build/` (git-ignored). `npm run places -- --offline` uses only that cache.
+  - The build checks its output and fails on anything suspect.
+  - Re-running gives byte-identical files.
+  - Review `.cache/places-build/report.md` after a rebuild (overrides, unlinked places, every place with its chosen site).
+- **Neutral labels**: sites in Israel and the Palestinian territories show only their modern site name, with no country. The map does not label those two, N. Cyprus, W. Sahara or Somaliland.
+- **Licenses**:
+  - Place data is CC BY 4.0 (OpenBible.info), credited on the map page.
+  - Shapes marked `credit: "osm"` are © OpenStreetMap contributors under ODbL, credited when shown. Changed copies of that data should stay under ODbL.
+  - Natural Earth is public domain.
+- **Tests**: `tests/strongs-places-data.test.cjs`, `tests/strongs-place-links.test.cjs`, `tests/map-place.test.cjs`.
 
 ### Application Structure
 - `src/App.tsx`: Root component wrapping Router → ErrorBoundary → BookProvider → AppLayout
@@ -52,17 +79,18 @@ Preferred communication style: Simple, everyday language.
 - `src/hooks/useServiceWorkerUpdate`: Hook for detecting service worker updates
 
 ### Security
-- Content Security Policy headers set in `index.html` (restrictive CSP: no inline scripts, no external sources)
-- X-Frame-Options: DENY
-- X-Content-Type-Options: nosniff
-- Strict referrer policy
+- Content Security Policy in an `index.html` `<meta>` tag (restrictive CSP: no inline scripts, no external sources)
+- Anti-framing and MIME-sniffing protection are HTTP response headers sent by the deployment (`[[deployment.responseHeaders]]` in `.replit`): `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`. Browsers ignore these in `<meta>` tags. Changes take effect after republishing.
+- Strict referrer policy (`<meta name="referrer">`)
 - Input sanitization in IndexedDB operations
 
 ### Build & Dev
 - **Dev server**: `npm run dev` (Vite dev server on 0.0.0.0 with Replit-specific `allowedHosts` detection)
 - **Build**: `npm run build` (Vite production build)
 - **Preview**: `npm run preview`
+- **Places data**: `npm run places` rebuilds the place links in the Strong's dictionary and the map's base layer (see "Bible places and the map")
 - Vite config auto-detects Replit environment via `REPL_ID` env var
+- **Deployment**: Replit static deployment of `dist/`. `[[deployment.rewrites]]` in `.replit` serves `index.html` for app routes (e.g. `/Book/Genesis`), so shared links and refreshes work; Replit does not read `public/_redirects`.
 
 ## External Dependencies
 

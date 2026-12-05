@@ -6,7 +6,7 @@ import { ScriptureVerse } from './ScriptureVerse';
 const deuteronomy16_1: Verse = {
   verse: "1",
   text: "Observe the month of Abib, and keep the passover unto the LORD thy God: for in the month of Abib the LORD thy God brought thee forth out of Egypt by night.",
-  k: 5399,
+  k: 5343,
   v: [
     ["Observe", ["H8104"]],
     ["the month", ["H2320"]],
@@ -28,7 +28,7 @@ const deuteronomy16_1: Verse = {
 const deuteronomy16_2: Verse = {
   verse: "2",
   text: "Thou shalt therefore sacrifice the passover unto the LORD thy God, of the flock and the herd, in the place which the LORD shall choose to place his name there.",
-  k: 5400,
+  k: 5344,
   v: [
     ["Thou shalt therefore sacrifice", ["H2076"]],
     ["the passover", ["H6453"]],
@@ -49,7 +49,7 @@ const deuteronomy16_2: Verse = {
 const deuteronomy16_3: Verse = {
   verse: "3",
   text: "Thou shalt eat no leavened bread with it; seven days shalt thou eat unleavened bread therewith, even the bread of affliction; for thou camest forth out of the land of Egypt in haste: that thou mayest remember the day when thou camest forth out of the land of Egypt all the days of thy life.",
-  k: 5401,
+  k: 5345,
   v: [
     ["Thou shalt eat", ["H398"]],
     ["no", ["H3808"]],
@@ -80,7 +80,7 @@ const deuteronomy16_3: Verse = {
 const deuteronomy16_4: Verse = {
   verse: "4",
   text: "And there shall be no leavened bread seen with thee in all thy coast seven days; neither shall there any thing of the flesh, which thou sacrificedst the first day at even, remain all night until the morning.",
-  k: 5402,
+  k: 5346,
   v: [
     ["And there shall be no", ["H3808"]],
     ["leavened bread", ["H7603"]],
@@ -106,7 +106,7 @@ const deuteronomy16_4: Verse = {
 const deuteronomy16_5: Verse = {
   verse: "5",
   text: "Thou mayest not sacrifice the passover within any of thy gates, which the LORD thy God giveth thee:",
-  k: 5403,
+  k: 5347,
   v: [
     ["Thou mayest", ["H3201"]],
     ["not", ["H3808"]],
@@ -125,7 +125,7 @@ const deuteronomy16_5: Verse = {
 const deuteronomy16_6: Verse = {
   verse: "6",
   text: "But at the place which the LORD thy God shall choose to place his name in, there thou shalt sacrifice the passover at even, at the going down of the sun, at the season that thou camest forth out of Egypt.",
-  k: 5404,
+  k: 5348,
   v: [
     ["But", ["H3588", "H518"]],
     ["at the place", ["H4725"]],
@@ -150,7 +150,7 @@ const deuteronomy16_6: Verse = {
 const deuteronomy16_7: Verse = {
   verse: "7",
   text: "And thou shalt roast and eat it in the place which the LORD thy God shall choose: and thou shalt turn in the morning, and go unto thy tents.",
-  k: 5405,
+  k: 5349,
   v: [
     ["And thou shalt roast", ["H1310"]],
     ["and eat", ["H398"]],
@@ -169,7 +169,7 @@ const deuteronomy16_7: Verse = {
 const deuteronomy16_8: Verse = {
   verse: "8",
   text: "Six days thou shalt eat unleavened bread: and on the seventh day shall be a solemn assembly to the LORD thy God: thou shalt do no work therein.",
-  k: 5406,
+  k: 5350,
   v: [
     ["Six", ["H8337"]],
     ["days", ["H3117"]],

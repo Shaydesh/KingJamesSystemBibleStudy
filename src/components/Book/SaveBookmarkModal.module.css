@@ -214,7 +214,7 @@
 }
 
 .suggestionsList li {
-    padding: 10px;
+    padding: 0;
     cursor: pointer;
     transition: background-color 0.3s, color 0.3s;
 }
@@ -270,4 +270,55 @@
         margin-right: 0;
         /* Removes margin from the last button */
     }
+}
+/* The × is a real button for keyboard users; keep it looking like a plain glyph
+   rather than the padded buttons styled by `.modalContent button` above. */
+.modalContent .close {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    color: #aaa;
+    font-family: inherit;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.modalContent .close:hover,
+.modalContent .close:focus-visible {
+    color: black;
+    transform: none;
+}
+
+.modalContent .close:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 2px;
+}
+
+.error {
+    color: #a12020;
+    font-weight: bold;
+}
+
+/* Each suggestion is a full-width button so it can be chosen with the keyboard. */
+.modalContent .suggestionsList button {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 10px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.modalContent .suggestionsList button:hover,
+.modalContent .suggestionsList button:focus-visible {
+    transform: none;
+    background-color: #007bff;
+    color: white;
 }

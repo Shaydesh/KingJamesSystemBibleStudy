@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  daysSinceStart,
   getDaysInMonth,
   getNextPriestFamily,
   getSeasonForMonth,
   getWeekday,
   gregorianToZadok,
   PRIEST_FAMILIES,
-  ZADOK_CALENDAR_START,
   zadokToGregorian
 } from "../data/calendarCalculations";
 import { CalendarDay, PriestFamily, ZadokDate } from "../types/ZadokCalendar";
@@ -296,10 +296,7 @@ export function useZadokCalendar() {
   }, [zadokDate]);
 
   // Calculate days since start of calendar
-  const daysSinceCalendarStart = useCallback(() => {
-    const diff = currentDate.getTime() - ZADOK_CALENDAR_START.getTime();
-    return Math.floor(diff / (1000 * 60 * 60 * 24));
-  }, [currentDate]);
+  const daysSinceCalendarStart = useCallback(() => daysSinceStart(currentDate), [currentDate]);
 
   return {
     selectedDate,

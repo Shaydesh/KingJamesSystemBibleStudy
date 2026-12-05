@@ -1,7 +1,5 @@
 // useBookmarkModal.ts
 import { useState } from "react";
-import { useBook } from "../context/BookContext";
-
 
 export const useBookmarkModal = () => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -11,22 +9,24 @@ export const useBookmarkModal = () => {
   const [selectedBook, setSelectedBook] = useState("");
   const [selectedBookmarkId, setSelectedBookmarkId] = useState(0);
   const [hasDeleted, setHasDeleted] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const { verse, setVerseContext } = useBook();
-
-  const openModal = (book: string, chapter: number, Verse: number, id: number) => {
+  // Opening the menu only selects this bookmark. The reader's passage changes
+  // when "Navigate to" is chosen, not before.
+  const openModal = (book: string, chapter: number, verse: number, id: number) => {
     setSelectedBook(book);
     setChapter(chapter);
     setSelectedVerse(verse);
     setSelectedBookmarkId(id);
     setHasDeleted(false);
+    setDeleteError(null);
     setModalOpen(true);
-    setVerseContext(Verse);
   };
 
   const closeModal = () => {
     setModalOpen(false);
     setHasDeleted(false);
+    setDeleteError(null);
   };
 
   const openDeleteModal = () => setConfirmDeleteModalOpen(true);
@@ -41,11 +41,11 @@ export const useBookmarkModal = () => {
     selectedBookmarkId,
     hasDeleted,
     setHasDeleted,
+    deleteError,
+    setDeleteError,
     openModal,
     closeModal,
     openDeleteModal,
     closeDeleteModal,
-    // setConfirmDeleteModalOpen,
-
   };
 };

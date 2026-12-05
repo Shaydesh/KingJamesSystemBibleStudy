@@ -1,8 +1,12 @@
 import React, { useId, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useBook } from "../../context/BookContext";
-import { StrongsData, StrongsDictionary, Verse } from "../../types/BibleBook";
+import { findStrongsEntries } from "../../data/strongsDictionary";
+import { StrongsData, StrongsPlaceLink, Verse } from "../../types/BibleBook";
 import styles from "../Book/StrongsDefinitionModal.module.css";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
+import { passageUrl } from "../../utils/Book/passageUrl";
+import { placeLinkLabels, placeMapUrl, placesForVerse } from "../../utils/places";
 
 interface StrongsDefinitionModalProps {
   strongsModalOpen: boolean,
@@ -13,7 +17,8 @@ interface StrongsDefinitionModalProps {
   currentStrongsIndex: number,
   selectedVerse: Verse | null,
   openBookmarkModal: (verse: Verse) => void,
-  StrongsDict: StrongsDictionary
+  /** Shown instead of a definition when the dictionary couldn't be loaded. */
+  loadError?: string | null,
 }
 
 const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
@@ -25,9 +30,11 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
   currentStrongsIndex,
   selectedVerse,
   openBookmarkModal,
-  StrongsDict
+  loadError,
 }) => {
-  const { selectPassage } = useBook();
+  const { book, chapter, selectPassage } = useBook();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   // History stack for back navigation
   const [strongsHistory, setStrongsHistory] = useState<StrongsData[][]>([]);
@@ -84,8 +91,8 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
   };
 
   // Navigate to a Strong's number from etymology
-  const handleStrongsNumberClick = (strongsNum: string) => {
-    const entry = StrongsDict.dictionary.find((e) => e.k === strongsNum);
+  const handleStrongsNumberClick = async (strongsNum: string) => {
+    const [entry] = await findStrongsEntries([strongsNum]).catch((): StrongsData[] => []);
     if (entry) {
       // Save current data to history
       setStrongsHistory((prev) => [...prev, strongsData]);
@@ -145,6 +152,21 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
   // Safely get current entry (guard against empty array)
   const currentEntry = strongsData?.[currentStrongsIndex];
   const originalWord = currentEntry?.v?.[0] || "";
+
+  // The tapped verse decides which place a word means ("Dan" the man or the city). It no longer applies
+  // once an etymology link has led to another entry; then every place that entry names is offered.
+  const verseK = strongsHistory.length === 0 ? selectedVerse?.k ?? null : null;
+  const mapPlaces = placesForVerse(currentEntry, verseK);
+  const mapLabels = placeLinkLabels(mapPlaces);
+
+  const handleShowOnMap = (place: StrongsPlaceLink) => {
+    // Back from the map returns to the tapped verse in the reader, or to the same page elsewhere (Sacred Times).
+    const from = location.pathname.startsWith("/Book/") && selectedVerse
+      ? passageUrl(book, chapter, Number(selectedVerse.verse))
+      : location.pathname + location.search + location.hash;
+    closeStrongsModal();
+    navigate(placeMapUrl(place, from));
+  };
 
   // Check for Hebrew characters
   const isHebrew = /[\u0590-\u05FF]/.test(originalWord);
@@ -208,6 +230,10 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
 
             </div>
 
+            {!currentEntry && loadError && (
+              <p role="alert" className={styles.strongsContent}>{loadError}</p>
+            )}
+
             {currentEntry && (
               <>
                 <h2>{currentEntry.k}</h2>
@@ -235,6 +261,24 @@ const StrongsDefinitionModal: React.FC<StrongsDefinitionModalProps> = ({
                     <strong>Usage:</strong>{" "}
                     {currentEntry.v[5]?.join(", ")}
                   </p>
+                  {mapPlaces.length > 0 && (
+                    <p>
+                      <strong>Map:</strong>{" "}
+                      {mapPlaces.map((place, index) => (
+                        <span key={place.id}>
+                          <button
+                            type="button"
+                            className={styles.referenceLink}
+                            aria-label={`Show ${mapLabels[index]} on the map`}
+                            onClick={() => handleShowOnMap(place)}
+                          >
+                            {mapPlaces.length === 1 ? `Show ${mapLabels[index]} on the map` : mapLabels[index]}
+                          </button>
+                          {index < mapPlaces.length - 1 && ", "}
+                        </span>
+                      ))}
+                    </p>
+                  )}
                   <p>
                     <strong>Strong's Num. First Appears:</strong>{" "}
                     {currentEntry.v[6]?.map((ref, index) => (

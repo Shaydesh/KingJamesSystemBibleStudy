@@ -11,13 +11,12 @@
         font-src 'self';
         img-src 'self' data: blob:;
         connect-src 'self';
-        frame-ancestors 'none';
         form-action 'self';
         base-uri 'self';
       "
     />
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="X-Frame-Options" content="DENY" />
+    <!-- frame-ancestors, X-Frame-Options and X-Content-Type-Options only work as
+         HTTP headers; the deployment sends them (see [deployment] in .replit). -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

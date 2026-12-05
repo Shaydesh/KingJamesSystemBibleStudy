@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const deuteronomy16_13: Verse = {
   verse: "13",
   text: "Thou shalt observe the feast of tabernacles seven days, after that thou hast gathered in thy corn and thy wine:",
-  k: 5411,
+  k: 5355,
   v: [
     ["Thou shalt observe", ["H6213"]],
     ["the feast", ["H2282"]],
@@ -21,7 +21,7 @@ const deuteronomy16_13: Verse = {
 const deuteronomy16_14: Verse = {
   verse: "14",
   text: "And thou shalt rejoice in thy feast, thou, and thy son, and thy daughter, and thy manservant, and thy maidservant, and the Levite, the stranger, and the fatherless, and the widow, that are within thy gates.",
-  k: 5412,
+  k: 5356,
   v: [
     ["And thou shalt rejoice", ["H8055"]],
     ["in thy feast,", ["H2282"]],
@@ -42,7 +42,7 @@ const deuteronomy16_14: Verse = {
 const deuteronomy16_15: Verse = {
   verse: "15",
   text: "Seven days shalt thou keep a solemn feast unto the LORD thy God in the place which the LORD shall choose: because the LORD thy God shall bless thee in all thine increase, and in all the works of thine hands, therefore thou shalt surely rejoice.",
-  k: 5413,
+  k: 5357,
   v: [
     ["Seven", ["H7651"]],
     ["days", ["H3117"]],
@@ -70,7 +70,7 @@ const deuteronomy16_15: Verse = {
 const deuteronomy16_16: Verse = {
   verse: "16",
   text: "Three times in a year shall all thy males appear before the LORD thy God in the place which he shall choose; in the feast of unleavened bread, and in the feast of weeks, and in the feast of tabernacles: and they shall not appear before the LORD empty:",
-  k: 5414,
+  k: 5358,
   v: [
     ["Three", ["H7969"]],
     ["times", ["H6471"]],
@@ -101,7 +101,7 @@ const deuteronomy16_16: Verse = {
 const deuteronomy16_17: Verse = {
   verse: "17",
   text: "Every man shall give as he is able, according to the blessing of the LORD thy God which he hath given thee.",
-  k: 5415,
+  k: 5359,
   v: [
     ["Every man", ["H376"]],
     ["shall give as he is able,", ["H4979", "H3027"]],

@@ -6,7 +6,7 @@ import { ScriptureVerse } from './ScriptureVerse';
 const matthew26_26: Verse = {
   verse: "26",
   text: "And as they were eating, Jesus took bread, and blessed it, and brake it, and gave it to the disciples, and said, Take, eat; this is my body.",
-  k: 24107,
+  k: 24080,
   v: [
     ["And", ["G1161"]],
     ["as they were eating,", ["G2068"]],
@@ -32,7 +32,7 @@ const matthew26_26: Verse = {
 const matthew26_27: Verse = {
   verse: "27",
   text: "And he took the cup, and gave thanks, and gave it to them, saying, Drink ye all of it;",
-  k: 24108,
+  k: 24081,
   v: [
     ["And", ["G2532"]],
     ["he took", ["G2983"]],
@@ -52,7 +52,7 @@ const matthew26_27: Verse = {
 const matthew26_28: Verse = {
   verse: "28",
   text: "For this is my blood of the new testament, which is shed for many for the remission of sins.",
-  k: 24109,
+  k: 24082,
   v: [
     ["For", ["G1063"]],
     ["this", ["G5124"]],
@@ -75,7 +75,7 @@ const matthew26_28: Verse = {
 const john6_51: Verse = {
   verse: "51",
   text: "I am the living bread which came down from heaven: if any man eat of this bread, he shall live for ever: and the bread that I will give is my flesh, which I will give for the life of the world.",
-  k: 26295,
+  k: 26308,
   v: [
     ["I", ["G1473"]],
     ["am", ["G1510"]],

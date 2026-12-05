@@ -5,7 +5,7 @@ import { ScripturePassage } from './ScripturePassage';
 const leviticus25_8: Verse = {
   verse: "8",
   text: "And thou shalt number seven sabbaths of years unto thee, seven times seven years; and the space of the seven sabbaths of years shall be unto thee forty and nine years.",
-  k: 3463,
+  k: 3477,
   v: [
     ["And thou shalt number", ["H5608"]],
     ["seven", ["H7651"]],
@@ -29,7 +29,7 @@ const leviticus25_8: Verse = {
 const leviticus25_9: Verse = {
   verse: "9",
   text: "Then shalt thou cause the trumpet of the jubile to sound on the tenth day of the seventh month, in the day of atonement shall ye make the trumpet sound throughout all your land.",
-  k: 3464,
+  k: 3478,
   v: [
     ["Then shalt thou cause", ["H5674"]],
     ["the trumpet", ["H7782"]],
@@ -49,7 +49,7 @@ const leviticus25_9: Verse = {
 const leviticus25_10: Verse = {
   verse: "10",
   text: "And ye shall hallow the fiftieth year, and proclaim liberty throughout all the land unto all the inhabitants thereof: it shall be a jubile unto you; and ye shall return every man unto his possession, and ye shall return every man unto his family.",
-  k: 3465,
+  k: 3479,
   v: [
     ["And ye shall hallow", ["H6942"]],
     ["the fiftieth", ["H2572"]],
@@ -72,7 +72,7 @@ const leviticus25_10: Verse = {
 const leviticus25_11: Verse = {
   verse: "11",
   text: "A jubile shall that fiftieth year be unto you: ye shall not sow, neither reap that which groweth of itself in it, nor gather the grapes in it of thy vine undressed.",
-  k: 3466,
+  k: 3480,
   v: [
     ["A jubile", ["H3104"]],
     ["shall that", ["H1931"]],
@@ -92,7 +92,7 @@ const leviticus25_11: Verse = {
 const leviticus25_12: Verse = {
   verse: "12",
   text: "For it is the jubile; it shall be holy unto you: ye shall eat the increase thereof out of the field.",
-  k: 3467,
+  k: 3481,
   v: [
     ["For", ["H3588"]],
     ["it is the jubile;", ["H3104"]],
@@ -108,7 +108,7 @@ const leviticus25_12: Verse = {
 const leviticus25_13: Verse = {
   verse: "13",
   text: "In the year of this jubile ye shall return every man unto his possession.",
-  k: 3468,
+  k: 3482,
   v: [
     ["In the year", ["H8141"]],
     ["of this", ["H2063"]],
@@ -122,7 +122,7 @@ const leviticus25_13: Verse = {
 const leviticus25_14: Verse = {
   verse: "14",
   text: "And if thou sell ought unto thy neighbour, or buyest ought of thy neighbour's hand, ye shall not oppress one another:",
-  k: 3469,
+  k: 3483,
   v: [
     ["And if", ["H3588"]],
     ["thou sell", ["H4376"]],
@@ -142,7 +142,7 @@ const leviticus25_14: Verse = {
 const leviticus25_15: Verse = {
   verse: "15",
   text: "According to the number of years after the jubile thou shalt buy of thy neighbour, and according unto the number of years of the fruits he shall sell unto thee:",
-  k: 3470,
+  k: 3484,
   v: [
     ["According to the number", ["H4557"]],
     ["of years", ["H8141"]],
@@ -162,7 +162,7 @@ const leviticus25_15: Verse = {
 const leviticus25_16: Verse = {
   verse: "16",
   text: "According to the multitude of years thou shalt increase the price thereof, and according to the fewness of years thou shalt diminish the price of it: for according to the number of the years of the fruits doth he sell unto thee.",
-  k: 3471,
+  k: 3485,
   v: [
     ["According to", ["H6310"]],
     ["the multitude", ["H7230"]],

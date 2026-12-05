@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Route, Routes } from "react-router-dom";
-import { routes } from "../../routes/routes";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { retiredPaths, routes } from "../../routes/routes";
 import styles from "./AppLayout.module.css";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -47,6 +47,9 @@ const AppLayout = () => {
         <Routes>
           {routes.map((route, index) => (
             <Route key={index} path={route.path} element={route.main()} />
+          ))}
+          {retiredPaths.map((path) => (
+            <Route key={path} path={path} element={<Navigate to="/" replace />} />
           ))}
         </Routes>
       </div>

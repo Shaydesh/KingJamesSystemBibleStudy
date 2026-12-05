@@ -49,7 +49,7 @@ export function CalendarDetails({
             Starting point of this Calendar is Gamul's 4th day (March 20, 2019) Spring Equinox - with a Full Moon
           </li>
           <li>
-            Priest Service Pause on the 7 day intercalation: a priest will serve days 28-31 Month 12 of Year 6 and days 1-3 Month 1 on the Sabbath Year
+            Priest Service Pause on the 7 day intercalation: the priest's course pauses during the 7 days and continues after them, so the year begins on his 4th day (Wednesday). For example, Gamul serves days 29-31 of Month 12 in Year 6 and days 1-4 of Month 1 in the Sabbath Year.
           </li>
         </ul>
       </div>

@@ -1,34 +1,29 @@
 import { deleteBookmark } from "../../DB";
 import { Bookmark } from "../../types/BibleBook";
 
-export const handleBookmarkDelete = (
+/** Deletes the bookmark. The menu closes and "Bookmark Deleted" shows only after it
+ *  succeeds; on failure the menu stays open with a message so the reader can retry. */
+export const handleBookmarkDelete = async (
   selectedBookmarkId: number,
   hasDeleted: boolean,
-  bookmarks: Bookmark[],
   setBookmarks: React.Dispatch<React.SetStateAction<Bookmark[]>>,
   setHasDeleted: React.Dispatch<React.SetStateAction<boolean>>,
+  setDeleteError: React.Dispatch<React.SetStateAction<string | null>>,
   openDeleteModal: () => void,
   closeModal: () => void,
-
-) => {
+): Promise<void> => {
+  if (!selectedBookmarkId || hasDeleted) return; // Already deleting.
+  setHasDeleted(true);
+  setDeleteError(null);
   try {
-    if (selectedBookmarkId && !hasDeleted) {
-      // Prevent deletion and alert if already deleted
-      deleteBookmark(selectedBookmarkId) // Delete the bookmark by ID
-        .then(() => {
-          // Update the state to remove the deleted bookmark
-          setBookmarks(
-            bookmarks.filter(
-              (bookmark) => bookmark.id !== selectedBookmarkId,
-            ),
-          );
-          setHasDeleted(true); // Set hasDeleted to true after successful deletion
-          openDeleteModal(); // Show success alert once
-        });
-
-      closeModal(); // Close the modal after deletion
-    }
+    await deleteBookmark(selectedBookmarkId);
   } catch (error) {
     console.error("Error deleting bookmark:", error);
+    setHasDeleted(false);
+    setDeleteError("The bookmark could not be deleted. Please try again.");
+    return;
   }
+  setBookmarks((current) => current.filter((bookmark) => bookmark.id !== selectedBookmarkId));
+  closeModal();
+  openDeleteModal();
 };

@@ -1,4 +1,6 @@
+/* The map's height before it measures the screen (and when it is not asked to fill it). */
 .mapContainer {
+    position: relative;
     width: 100%;
     height: 60vh;
 }
@@ -13,4 +15,81 @@
     .mapContainer {
         height: 100vh;
     }
+}
+
+/* A place opened from a Strong's definition: a compact heading, so the map keeps most of the screen. */
+.placeInfo {
+    text-align: center;
+    padding: 0 12px 6px;
+}
+
+.back {
+    display: inline-block;
+    margin: 2px 0;
+    font-size: 0.95rem;
+    color: #4a3728;
+}
+
+.placeTitle {
+    font-size: clamp(1.35rem, 1rem + 1.5vw, 1.9rem);
+    line-height: 1.2;
+    margin: 2px 0;
+}
+
+.placeTitle:focus {
+    outline: none;
+}
+
+.placeTitle:focus-visible,
+.back:focus-visible {
+    outline: 3px solid #4a3728;
+    outline-offset: 3px;
+}
+
+.details {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.whole {
+    white-space: nowrap;
+}
+
+.status {
+    text-align: center;
+    padding: 24px 16px;
+}
+
+/* Notes laid over the map, like most maps' legends and credits. */
+.legend {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    margin: 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #4a3728;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.credits {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.8);
+    color: #5a4a3a;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: right;
+}
+
+.credits a {
+    color: inherit;
 }

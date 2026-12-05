@@ -1,4 +1,5 @@
-import React, { useRef, useCallback, useEffect } from "react";
+import React, { useRef, useCallback, useEffect, useId, useState } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { Verse } from "../../types/BibleBook";
 import { handleBookmarkSave } from "../../utils/Book/handleBookmarkSave";
 import styles from "./SaveBookmarkModal.module.css";
@@ -33,6 +34,17 @@ const SaveBookmarkModal: React.FC<SaveBookmarkModalProps> = ({
   setConfirmBookmarkSavedModalOpen,
 
 }) => {
+  const open = bookmarkModalOpen && !!selectedVerse;
+  const titleId = useId();
+  const topicInput = useRef<HTMLInputElement>(null);
+  const dialogRef = useDialogFocus(open, closeBookmarkModal, topicInput);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // Each time the dialog opens, start without a message from an earlier attempt.
+  useEffect(() => {
+    if (open) setSaveError(null);
+  }, [open]);
 
   const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).classList.contains(styles.modal)) {
@@ -88,15 +100,33 @@ const SaveBookmarkModal: React.FC<SaveBookmarkModalProps> = ({
     setConfirmBookmarkSavedModalOpen(true);
   };
 
+  // Keep the dialog open on failure so the reader knows the bookmark wasn't saved.
+  const save = async () => {
+    if (saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await handleBookmarkSave(selectedVerse, book, currentChapter, topic, topics, setTopics, setTopic,
+        closeBookmarkModal, openConfirmModal);
+    } catch (error) {
+      console.error("Error saving bookmark:", error);
+      setSaveError("The bookmark could not be saved. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <>
       {bookmarkModalOpen && selectedVerse && (
         <div className={styles.modal} onClick={handleOverlayClick}>
-          <div className={styles.modalContent}>
-            <span className={styles.close} onClick={closeBookmarkModal}>
+          <div className={styles.modalContent} ref={dialogRef} role="dialog"
+            aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+            <button type="button" className={styles.close} onClick={closeBookmarkModal}
+              aria-label="Close bookmark dialog">
               &times;
-            </span>
-            <h2>Bookmark Verse</h2>
+            </button>
+            <h2 id={titleId}>Bookmark Verse</h2>
             <p>Do you want to save this verse as a bookmark?</p>
             <p>
               {book}, Chapter {currentChapter + 1}, Verse{" "}
@@ -107,28 +137,32 @@ const SaveBookmarkModal: React.FC<SaveBookmarkModalProps> = ({
 
             <div className={styles.topicSearch}>
               <input
+                ref={topicInput}
                 id="topic-input"
+                aria-label="Bookmark topic"
                 type="text"
                 value={topic}
                 onChange={handleTopicChange}
                 placeholder="Type a topic..."
               />
               {filteredTopics.length > 0 && (
-                <ul className={styles.suggestionsList}>
+                <ul className={styles.suggestionsList} aria-label="Matching topics">
                   {filteredTopics.map((suggestedTopic, index) => (
-                    <li
-                      key={index}
-                      onClick={() => handleTopicSelect(suggestedTopic)}
-                    >
-                      {suggestedTopic}
+                    <li key={index}>
+                      <button type="button" onClick={() => handleTopicSelect(suggestedTopic)}>
+                        {suggestedTopic}
+                      </button>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
 
-            <button onClick={() => handleBookmarkSave(selectedVerse, book, currentChapter, topic, topics, setTopics, setTopic, closeBookmarkModal, openConfirmModal)}>Yes, Save</button>
-            <button onClick={closeBookmarkModal}>No, Cancel</button>
+            {saveError && <p role="alert" className={styles.error}>{saveError}</p>}
+            <button type="button" onClick={save} disabled={saving}>
+              {saving ? "Saving…" : "Yes, Save"}
+            </button>
+            <button type="button" onClick={closeBookmarkModal}>No, Cancel</button>
           </div>
         </div>
       )}

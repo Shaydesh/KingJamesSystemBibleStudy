@@ -145,3 +145,6 @@ vite.config.ts.timestamp-*
 .claude/
 .vscode/
 .breakpoints
+
+# OpenBible.info source data for `npm run places` (25 MB; the build output is committed instead)
+/ancient.json

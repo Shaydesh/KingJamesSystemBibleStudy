@@ -10,6 +10,28 @@ run = ["sh", "-c", "npm run build && npx serve dist"]
 deploymentTarget = "static"
 publicDir = "dist"
 
+# Serve the app for its own routes (/Book/Genesis, /ZadokCalendar, ...), so shared
+# links and page refreshes work. Real files (assets, books, serviceWorker.js) win.
+[[deployment.rewrites]]
+from = "/*"
+to = "/index.html"
+
+# Browsers ignore these in <meta> tags, so the host must send them as headers.
+[[deployment.responseHeaders]]
+path = "/*"
+name = "X-Frame-Options"
+value = "DENY"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "Content-Security-Policy"
+value = "frame-ancestors 'none'"
+
+[[deployment.responseHeaders]]
+path = "/*"
+name = "X-Content-Type-Options"
+value = "nosniff"
+
 [[ports]]
 localPort = 5000
 externalPort = 5000

@@ -3,7 +3,6 @@ import { Bookmark } from "./types/BibleBook";
 let db: IDBDatabase | null = null;
 
 // Input validation constants
-const MAX_QUERY_LENGTH = 200;
 const MAX_TOPIC_LENGTH = 100;
 const MAX_BOOK_NAME_LENGTH = 50;
 const MAX_VERSE_ID_LENGTH = 50;
@@ -183,57 +182,6 @@ export const deleteBookmark = (id: number): Promise<number> => {
     request.onerror = (event) => {
       const target = event.target as IDBRequest;
       console.error("Error deleting bookmark:", target.error);
-      reject(target.error);
-    };
-  });
-};
-
-// Get suggestions (topics starting with query)
-export const getSuggestions = (query: string): Promise<string[]> => {
-  return new Promise((resolve, reject) => {
-    // Validate and sanitize query
-    if (typeof query !== 'string') {
-      resolve([]);
-      return;
-    }
-
-    const sanitizedQuery = sanitizeString(query, MAX_QUERY_LENGTH);
-    if (sanitizedQuery.length === 0) {
-      resolve([]);
-      return;
-    }
-
-    if (!db) {
-      reject(new Error("Database not initialized"));
-      return;
-    }
-
-    const transaction = db.transaction(["Bookmarks"], "readonly");
-    const objectStore = transaction.objectStore("Bookmarks");
-    const index = objectStore.index("bookmark");
-
-    const keyRange = IDBKeyRange.bound(sanitizedQuery, sanitizedQuery + "\uffff");
-
-    const suggestions: string[] = [];
-    const request = index.openCursor(keyRange);
-
-    request.onsuccess = (event) => {
-      const target = event.target as IDBRequest;
-      const cursor = target.result as IDBCursorWithValue | null;
-
-      if (cursor) {
-        if (cursor.value.topic) {
-          suggestions.push(cursor.value.topic);
-        }
-        cursor.continue();
-      } else {
-        resolve(suggestions);
-      }
-    };
-
-    request.onerror = (event) => {
-      const target = event.target as IDBRequest;
-      console.error("Error fetching suggestions:", target.error);
       reject(target.error);
     };
   });

@@ -25,7 +25,6 @@ const Sidebar = ({
   const bibleRoutes = routes.filter(route => route.category === "bible");
   const calendarRoutes = routes.filter(route => route.category === "calendar");
   const mapRoutes = routes.filter(route => route.category === "map");
-  const miracleRoutes = routes.filter(route => route.category === "miracles");
 
   return isOpen ? (
     <div ref={sidebarRef} id="navigation-drawer" role="dialog" aria-modal="true"
@@ -78,24 +77,6 @@ const Sidebar = ({
             </li>
           ))}
         </ul>
-
-        <hr />
-        <h2 className={styles.sidebarSubtitle}>Miracles</h2>
-        <ul className={styles.sidebarList}>
-          {miracleRoutes.map((route, index) => (
-            <li key={index} className={styles.sidebarItem}>
-              <Link
-                to={route.path}
-                className={`${styles.sidebarLink} ${location.pathname === route.path ? `${styles.active}` : ""}`}
-                onClick={onNavigate}
-              >
-                {route.sidebar().props.children}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-
 
         <hr />
         <h2 className={styles.sidebarSubtitle}>Map</h2>

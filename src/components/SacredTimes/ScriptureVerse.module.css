@@ -41,9 +41,21 @@
   padding-right: 4px;
 }
 
+/* A button that reads as part of the verse (same reset as the reader's words). */
 .clickableWord {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
   cursor: pointer;
   transition: color var(--transition-fast, 0.15s ease);
+}
+
+.clickableWord:focus-visible {
+  outline: 3px solid #4a3728;
+  outline-offset: 3px;
 }
 
 .clickableWord:hover {
